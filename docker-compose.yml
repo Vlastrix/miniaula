@@ -1,0 +1,66 @@
+name: miniaula
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:-miniaula}
+      POSTGRES_USER: ${DB_USER:-miniaula}
+      POSTGRES_PASSWORD_FILE: /run/miniaula/db-password
+      INITIAL_DB_PASSWORD: ${DB_PASSWORD:-}
+      INITIAL_JWT_SECRET: ${JWT_SECRET:-}
+    entrypoint: ["/bin/sh", "/opt/miniaula/db-entrypoint.sh"]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - local_secrets:/run/miniaula
+      - ./docker/db-entrypoint.sh:/opt/miniaula/db-entrypoint.sh:ro
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-miniaula}
+      DB_USER: ${DB_USER:-miniaula}
+      DB_PASSWORD_FILE: /run/miniaula/db-password
+      JWT_SECRET_FILE: /run/miniaula/jwt-secret
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-2h}
+      FRONTEND_ORIGIN: http://localhost:${WEB_PORT:-8080}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    volumes:
+      - local_secrets:/run/miniaula:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+      args:
+        VITE_API_URL: /api
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  local_secrets:

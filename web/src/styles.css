@@ -1,0 +1,19 @@
+@import "tailwindcss";
+
+:root { font-family: 'DM Sans', sans-serif; color: #1e293b; background: #fcfcfa; font-synthesis: none; }
+h1, .brand { font-family: 'Manrope', sans-serif; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+a:focus-visible, button:focus-visible { outline: 3px solid #6366f1; outline-offset: 5px; }
+.eyebrow { color: #6366f1; font-size: .75rem; font-weight: 700; letter-spacing: .14em; }
+.primary-link { color: #fff; background: #4f46e5; transition: background .15s; }
+.primary-link:hover { background: #4338ca; }
+.learning-art { color: #4f46e5; background: #eeefe5; transform: rotate(3deg); }
+.art-line { height: .7rem; border-radius: 99px; background: #cdd0b5; }
+.service-status { display: flex; align-items: center; gap: .65rem; color: #475569; font-size: .875rem; }
+.service-error { align-items: flex-start; flex-direction: column; color: #b91c1c; }
+.service-error button { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid #fecaca; border-radius: .5rem; padding: .5rem .75rem; }
+.skip-link { position: absolute; left: 1rem; top: -5rem; z-index: 20; border-radius: .5rem; background: #fff; padding: .75rem 1rem; }
+.skip-link:focus { top: 1rem; }
+@media (max-width: 767px) { .learning-art { transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
