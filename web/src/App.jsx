@@ -1,7 +1,15 @@
-import { BrowserRouter, Link, Route, Routes } from 'react-router';
+import { BrowserRouter, Link, Outlet, Route, Routes } from 'react-router';
 import { ArrowRight, BookOpen, CheckCircle2, LoaderCircle, RefreshCw } from 'lucide-react';
 import { api } from './services/api';
 import { useRemote } from './hooks/useRemote';
+import { AuthProvider } from './context/AuthContext';
+import { ToastProvider } from './context/ToastContext';
+import { useAuth } from './hooks/useAuth';
+import { useAction } from './hooks/useAction';
+import ProtectedRoute, { userHome } from './components/ProtectedRoute';
+import Auth from './pages/Auth';
+import Profile from './pages/Profile';
+import Account from './pages/Account';
 
 function ServiceStatus() {
   const { data, loading, error, reload } = useRemote(api.health);
@@ -45,16 +53,36 @@ function NotFound() {
   </main>;
 }
 
-export default function App() {
-  return <BrowserRouter>
+function Layout() {
+  const { user, logout } = useAuth();
+  const action = useAction();
+  return <>
     <a href="#contenido" className="skip-link">Saltar al contenido</a>
     <div className="flex min-h-screen flex-col">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-7 sm:px-10">
+      <header className="site-header mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6 py-7 sm:px-10">
         <Link to="/" className="brand flex items-center gap-2 text-xl font-extrabold"><BookOpen size={25} /> MiniAula<span className="text-indigo-600">.</span></Link>
-        <span className="text-sm text-slate-500">Aprende a tu ritmo</span>
+        <nav aria-label="Navegación principal" className="account-nav">
+          {user ? <><Link to={userHome(user)}>Mi espacio</Link><Link to="/perfil">Mi perfil</Link>
+            <button type="button" disabled={action.busy} onClick={() => action.run(logout)}>Cerrar sesión</button></>
+            : <><Link to="/login">Iniciar sesión</Link><Link to="/registro">Crear cuenta</Link></>}
+        </nav>
       </header>
-      <Routes><Route path="/" element={<Home />} /><Route path="*" element={<NotFound />} /></Routes>
+      <Outlet />
       <footer className="mx-auto w-full max-w-6xl px-6 py-6 text-sm text-slate-500 sm:px-10">MiniAula · Hecho para seguir aprendiendo.</footer>
     </div>
-  </BrowserRouter>;
+  </>;
+}
+
+export default function App() {
+  return <BrowserRouter><ToastProvider><AuthProvider>
+    <Routes><Route element={<Layout />}>
+      <Route index element={<Home />} />
+      <Route path="login" element={<Auth key="login" />} />
+      <Route path="registro" element={<Auth key="registro" register />} />
+      <Route element={<ProtectedRoute />}><Route path="perfil" element={<Profile />} /></Route>
+      <Route element={<ProtectedRoute role="estudiante" />}><Route path="estudiante" element={<Account />} /></Route>
+      <Route element={<ProtectedRoute role="instructor" />}><Route path="instructor" element={<Account />} /></Route>
+      <Route path="*" element={<NotFound />} />
+    </Route></Routes>
+  </AuthProvider></ToastProvider></BrowserRouter>;
 }
