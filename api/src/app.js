@@ -1,0 +1,21 @@
+import express from 'express';
+import helmet from 'helmet';
+import cors from 'cors';
+import morgan from 'morgan';
+import swaggerUi from 'swagger-ui-express';
+import { config } from './config.js';
+import { router } from './routes/index.js';
+import { openapi } from './openapi.js';
+import { AppError, errorHandler } from './lib/errors.js';
+
+export const app = express();
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(cors({ origin: config.frontendOrigin.split(',').map((origin) => origin.trim()) }));
+app.use(morgan('tiny', { skip: () => process.env.NODE_ENV === 'test' }));
+app.use(express.json({ limit: '256kb' }));
+app.get('/api/openapi.json', (req, res) => res.json(openapi));
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapi));
+app.use('/api', router);
+app.use((req, res, next) => next(new AppError(404, 'NOT_FOUND', 'La ruta no existe.')));
+app.use(errorHandler);
