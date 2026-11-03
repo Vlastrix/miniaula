@@ -1,12 +1,15 @@
+import { authDocumentation } from './auth.openapi.js';
+
 export const openapi = {
   openapi: '3.0.3',
   info: {
     title: 'MiniAula API',
-    version: '0.1.0',
-    description: 'Base ejecutable. Los endpoints de negocio se documentarán al incorporar cada módulo.',
+    version: '0.2.0',
+    description: 'API de estado, autenticación y perfil. Los demás módulos se documentarán al incorporarlos.',
   },
   servers: [{ url: '/api' }],
   paths: {
+    ...authDocumentation.paths,
     '/health': {
       get: {
         summary: 'Comprobar la conexión de la API con PostgreSQL',
@@ -29,9 +32,11 @@ export const openapi = {
       },
     },
   },
-  components: { schemas: { Error: { type: 'object', properties: {
+  components: { securitySchemes: authDocumentation.securitySchemes, schemas: { ...authDocumentation.schemas, Error: { type: 'object', properties: {
     error: { type: 'object', properties: {
-      code: { type: 'string' }, message: { type: 'string' }, details: { nullable: true },
+      code: { type: 'string' }, message: { type: 'string' }, details: { type: 'array', nullable: true, items: {
+        type: 'object', properties: { field: { type: 'string' }, message: { type: 'string' } },
+      } },
     } },
   } } } },
 };
