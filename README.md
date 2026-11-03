@@ -4,7 +4,7 @@ Proyecto final de Ingeniería Web 2: una plataforma de cursos cortos para instru
 
 ## Estado
 
-Primera etapa ejecutable: API de estado, esquema de PostgreSQL, migraciones, datos de demostración y una pantalla React conectada mediante Docker. La autenticación, los cursos y los demás flujos se incorporarán en las siguientes etapas. Todavía no corresponde crear el tag de entrega.
+Segunda etapa ejecutable: base Docker, PostgreSQL y React, más registro, login, logout y edición del perfil propio. La sesión persiste al recargar y las rutas se protegen por sesión y rol. Los cursos y los demás flujos se incorporarán en las siguientes etapas. Todavía no corresponde crear el tag de entrega.
 
 ## Requisitos y tecnologías
 
@@ -50,7 +50,30 @@ El seed incluye dos instructores, tres estudiantes y tres cursos publicados, cad
 | Estudiante | `sofia@miniaula.test` |
 | Estudiante | `mateo@miniaula.test` |
 
-Contraseña compartida exclusivamente para estos usuarios de demostración: `MiniAula2026!`. El inicio de sesión se habilitará en la segunda etapa; esta primera etapa solo prepara sus datos.
+Contraseña inicial compartida exclusivamente para estos usuarios de demostración: `MiniAula2026!`. Se puede iniciar sesión en `/login`; los botones de demostración completan las credenciales del estudiante Alex o de la instructora Ana, y el usuario confirma el acceso pulsando «Iniciar sesión».
+
+## Registro, sesión y perfil
+
+- `/registro`: crear una cuenta de estudiante o instructor.
+- `/login`: iniciar sesión y volver a la ruta protegida solicitada, o al espacio correspondiente al rol.
+- `/perfil`: consultar y editar nombre y correo; cambiar la contraseña exige la contraseña actual.
+- `/estudiante` y `/instructor`: espacios iniciales protegidos por rol. La gestión de cursos se incorpora en los siguientes bloques.
+
+El cliente conserva el JWT y el perfil público en `localStorage`, valida la sesión con la API al recargar y sincroniza los cierres de sesión entre pestañas. Si no puede validar la sesión por un fallo de conexión, muestra un error con reintento antes de entregar la vista protegida. Un 401 de la sesión vigente la elimina; un 401 tardío de una sesión anterior no elimina una sesión nueva.
+
+La API comprueba la firma HS256 del JWT, su emisor, expiración y la versión de sesión del usuario en PostgreSQL. El rol se obtiene del usuario almacenado en la base. Al cerrar sesión se invalidan todos sus JWT anteriores; al cambiar la contraseña también se invalidan y se entrega una sesión nueva. El rol no se puede editar desde el perfil.
+
+Las contraseñas nuevas requieren al menos 8 caracteres y admiten como máximo 72 bytes UTF-8, conforme al límite de bcrypt. Login y registro tienen límites independientes de 30 peticiones por IP en 15 minutos y devuelven 429 al excederlos. La API valida cuerpos, parámetros y consultas y rechaza campos adicionales con 422.
+
+| Método | Ruta API | Acceso y resultado |
+| --- | --- | --- |
+| `POST` | `/api/auth/register` | Público; crea usuario y devuelve sesión con 201. |
+| `POST` | `/api/auth/login` | Público; devuelve sesión con 200. |
+| `POST` | `/api/auth/logout` | Autenticado; invalida sesiones anteriores y devuelve 204 sin cuerpo. |
+| `GET` | `/api/users/me` | Autenticado; devuelve únicamente el perfil propio. |
+| `PUT` | `/api/users/me` | Autenticado; actualiza el perfil propio y devuelve sesión vigente. |
+
+Swagger documenta los cuerpos, respuestas y autenticación de estas operaciones. Para probar rutas protegidas, obtener un JWT mediante registro o login y pegarlo en «Authorize».
 
 ## Variables de entorno
 
@@ -64,7 +87,7 @@ La plantilla [.env.example](.env.example) contiene ejemplos sin credenciales rea
 | `DB_PASSWORD`, `JWT_SECRET` | Valores opcionales para inicializar el volumen de secretos; cambiarlos no rota un volumen existente. |
 | `DATABASE_URL` | Conexión de la API y migraciones cuando se ejecutan con Node localmente. |
 | `DB_PASSWORD_FILE`, `JWT_SECRET_FILE` | Rutas que usa la API dentro de Docker para leer los secretos. |
-| `JWT_EXPIRES_IN` | Expiración prevista para la siguiente etapa de autenticación; por defecto `2h`. |
+| `JWT_EXPIRES_IN` | Expiración de los JWT; por defecto `2h`. |
 | `FRONTEND_ORIGIN` | Origen permitido por CORS; Compose lo ajusta a `WEB_PORT`. |
 | `VITE_API_URL` | URL base del cliente HTTP; en Docker se compila como `/api`. |
 | `VITE_PROXY_TARGET` | Destino del proxy de Vite en desarrollo. |
@@ -84,7 +107,7 @@ docker compose up -d db
 npm test
 ```
 
-`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Comprueba la API de estado, errores, CORS, migraciones, seed y restricciones del modelo sin borrar datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
+`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Comprueba estado, errores, CORS, migraciones, seed y restricciones del modelo, además del registro, JWT, perfil propio, revocación, roles y límite de login, sin borrar datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
 
 Para las pruebas de navegador, con los tres servicios levantados:
 
@@ -93,7 +116,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Estas pruebas cubren la conexión de React con la API, carga, error con reintento, ausencia de datos, navegación de la SPA y ancho de 375 px. Se puede elegir otra URL mediante `E2E_BASE_URL`.
+Estas pruebas cubren la conexión de React con la API, carga, error con reintento, ausencia de datos, navegación de la SPA y ancho de 375 px. También recorren registro de ambos roles, login, persistencia, edición de perfil, cambio de contraseña, cierre de sesión, permisos por rol, sincronización entre pestañas y errores al restaurar la sesión. Se puede elegir otra URL mediante `E2E_BASE_URL`.
 
 GitHub Actions ejecuta la compilación, Docker y ambas suites al abrir o actualizar un PR dirigido a `main`. Este flujo verifica el proyecto; la ejecución para la entrega sigue siendo Docker local.
 
@@ -103,18 +126,18 @@ Para desarrollo interactivo, configurar `.env` con una conexión local y credenc
 
 Se mantienen las seis entidades del enunciado: Usuario, Curso, Leccion, Pregunta, Inscripcion y Progreso. Las claves foráneas y las restricciones únicas impiden repetir inscripciones, progreso u orden de lecciones. La base restringe los intentos a 0–3 y las notas a 0–100. Estas restricciones apoyan las reglas de negocio; sus validaciones y permisos HTTP se implementarán junto con cada flujo.
 
-Se añade `sessionVersion` a Usuario para preparar la invalidación de sesiones en la etapa de autenticación. Los campos `actualizadoEn` permiten registrar cambios; no se añaden entidades nuevas.
+Se añade `sessionVersion` a Usuario para invalidar los JWT anteriores al cerrar sesión o cambiar la contraseña. La edición del perfil usa una transacción y bloqueo de fila para conservar esa versión ante peticiones concurrentes. Los campos `actualizadoEn` permiten registrar cambios; no se añaden entidades nuevas.
 
-La única operación de dominio disponible por HTTP en esta etapa es `GET /api/health`: consulta PostgreSQL y responde 200 si está disponible o 503 si falla. La API no expone todavía cursos, usuarios, contenido de lecciones ni respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
+`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa también expone los endpoints de autenticación y perfil indicados arriba; no hay listados públicos de usuarios, contenido de lecciones ni respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
 
-El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12; prepara parcialmente RT-B06 y RT-B10. React incorpora la base de RT-F01, RT-F03 y RT-F04 y los estados/configuración de RT-F06 a RT-F09. Los requisitos completos de autenticación y negocio siguen pendientes.
+El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación de sus endpoints (RT-B10), y ruteo, estado de sesión, servicios, hooks y formularios (RT-F01 a RT-F05). Los permisos y requisitos de negocio de los demás módulos siguen pendientes.
 
 ## Etapas de integración
 
 1. Estructura ejecutable, base de datos, migraciones y Docker.
 2. Registro, sesión y perfil en API y React.
-3. Creación, edición y publicación de cursos.
-4. Lecciones, inscripción y avance secuencial.
+3. Catálogo, creación, edición y publicación de cursos con lecciones de contenido.
+4. Inscripción, contenido desbloqueado y avance secuencial.
 5. Cuestionarios, intentos limitados y calificación.
 6. Panel del instructor, verificación integral y preparación de entrega.
 
