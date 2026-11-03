@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+**/*.log
+**/coverage
+.git
+.local
+AGENTS.private.md
+backup
+backups
+*_backup
+test-results
+playwright-report
+*.bundle
