@@ -151,6 +151,7 @@ describe('Registro, sesión, permisos y perfil', () => {
       tokenFor(user, { expiresIn: -1 }),
       tokenFor(user, { issuer: 'otra-app' }),
       tokenFor(user, { subject: 'no-es-id' }),
+      tokenFor(user, { subject: '2147483648' }),
       tokenFor(user, { algorithm: 'HS384' }),
       tokenFor(user, {}, { version: '0' }),
     ];
