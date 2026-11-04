@@ -11,7 +11,7 @@ import {
   courseBody,
   stateBody,
 } from '../schemas/course.schemas.js';
-import { contentLessonBody, orderBody } from '../schemas/lesson.schemas.js';
+import { lessonBody, orderBody } from '../schemas/lesson.schemas.js';
 
 export const courseRouter = Router();
 courseRouter.get('/cursos', validate({ query: catalogQuery }), courses.catalog);
@@ -57,7 +57,7 @@ courseRouter.delete(
 courseRouter.post(
   '/cursos/:id/lecciones',
   ...instructor,
-  validate({ params: idParams, body: contentLessonBody }),
+  validate({ params: idParams, body: lessonBody }),
   courseOwner,
   lessons.create,
 );
@@ -71,7 +71,7 @@ courseRouter.patch(
 courseRouter.put(
   '/lecciones/:id',
   ...instructor,
-  validate({ params: idParams, body: contentLessonBody }),
+  validate({ params: idParams, body: lessonBody }),
   lessonOwner,
   lessons.update,
 );

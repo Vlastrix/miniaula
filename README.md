@@ -4,7 +4,7 @@ Proyecto final de Ingeniería Web 2: una plataforma de cursos cortos para instru
 
 ## Estado
 
-La aplicación incluye base Docker, PostgreSQL y React, registro, sesión y perfil, catálogo y gestión de cursos y lecciones, inscripción y aprendizaje con avance secuencial. La sesión persiste al recargar y las rutas se protegen por sesión, rol, propiedad, inscripción y desbloqueo. La gestión y resolución de cuestionarios y el panel se incorporarán en los siguientes PRs. Todavía no corresponde crear el tag de entrega.
+La aplicación incluye Docker, PostgreSQL y React, registro, sesión y perfil, catálogo y gestión de cursos y lecciones, inscripción, aprendizaje secuencial y cuestionarios calificados en el servidor. La sesión persiste al recargar y las rutas se protegen por sesión, rol, propiedad, inscripción y desbloqueo. El panel y la verificación integral de entrega corresponden al siguiente PR. Todavía no corresponde crear el tag de entrega.
 
 ## Requisitos y tecnologías
 
@@ -87,21 +87,21 @@ Un curso solo se publica si tiene al menos una lección. Los borradores y archiv
 
 Las lecciones admiten texto, enlace HTTP/HTTPS a video o ambos. Se agregan al final; al eliminarlas se recalculan posiciones consecutivas. Reordenar exige todos los IDs del curso una sola vez. Estas operaciones bloquean la fila del curso dentro de una transacción para evitar posiciones duplicadas ante cambios simultáneos. Los permisos se comprueban mediante middleware y nuevamente dentro de la transacción.
 
-Los cuestionarios del seed aparecen en el temario y se pueden reordenar. Su creación, edición y preguntas se incorporarán en el PR de cuestionarios. Esta etapa permite crear, editar y eliminar lecciones de contenido; no cambia el tipo de las lecciones existentes.
+El editor permite elegir «Contenido» o «Cuestionario» al crear una lección. El tipo queda fijo; para cambiarlo se crea otra lección. Agregar un cuestionario exige que el curso no esté publicado, porque nace sin preguntas. La publicación comprueba que cada cuestionario tenga al menos una pregunta. El editor conserva la selección de lección al guardar cambios o preguntas.
 
-| Método           | Ruta API                                 | Acceso y resultado                                                                    |
-| ---------------- | ---------------------------------------- | ------------------------------------------------------------------------------------- |
-| `GET`            | `/api/cursos?q=&categoria=&page=&limit=` | Público; solo publicados, con `data` y `meta` (`total`, `page`, `limit`, `pages`).    |
-| `GET`            | `/api/categorias`                        | Público; categorías de cursos publicados.                                             |
-| `GET`            | `/api/cursos/:id`                        | Público; detalle y temario sin contenido.                                             |
-| `GET`            | `/api/instructor/cursos`                 | Instructor; listado propio paginado.                                                  |
-| `GET`            | `/api/instructor/cursos/:id`             | Instructor dueño; editor con contenido de lecciones, sin respuestas de cuestionarios. |
-| `POST`           | `/api/cursos`                            | Instructor; crea borrador con 201.                                                    |
-| `PUT` / `DELETE` | `/api/cursos/:id`                        | Instructor dueño; actualiza con 200 o elimina con 204.                                |
-| `PATCH`          | `/api/cursos/:id/estado`                 | Instructor dueño; `borrador`, `publicado` o `archivado`.                              |
-| `POST`           | `/api/cursos/:id/lecciones`              | Instructor dueño; crea lección de contenido con 201.                                  |
-| `PUT` / `DELETE` | `/api/lecciones/:id`                     | Instructor dueño; actualiza contenido con 200 o elimina con 204.                      |
-| `PATCH`          | `/api/cursos/:id/lecciones/orden`        | Instructor dueño; recibe `{ leccionIds: [...] }`.                                     |
+| Método           | Ruta API                                 | Acceso y resultado                                                                            |
+| ---------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `GET`            | `/api/cursos?q=&categoria=&page=&limit=` | Público; solo publicados, con `data` y `meta` (`total`, `page`, `limit`, `pages`).            |
+| `GET`            | `/api/categorias`                        | Público; categorías de cursos publicados.                                                     |
+| `GET`            | `/api/cursos/:id`                        | Público; detalle y temario sin contenido.                                                     |
+| `GET`            | `/api/instructor/cursos`                 | Instructor; listado propio paginado.                                                          |
+| `GET`            | `/api/instructor/cursos/:id`             | Instructor dueño; editor con contenido y banco de preguntas con su clave correcta.            |
+| `POST`           | `/api/cursos`                            | Instructor; crea borrador con 201.                                                            |
+| `PUT` / `DELETE` | `/api/cursos/:id`                        | Instructor dueño; actualiza con 200 o elimina con 204.                                        |
+| `PATCH`          | `/api/cursos/:id/estado`                 | Instructor dueño; `borrador`, `publicado` o `archivado`.                                      |
+| `POST`           | `/api/cursos/:id/lecciones`              | Instructor dueño; crea contenido o cuestionario con 201.                                      |
+| `PUT` / `DELETE` | `/api/lecciones/:id`                     | Instructor dueño; actualiza con 200 o elimina con 204, respetando las evaluaciones iniciadas. |
+| `PATCH`          | `/api/cursos/:id/lecciones/orden`        | Instructor dueño; recibe `{ leccionIds: [...] }`.                                             |
 
 Los listados usan `page=1` y `limit=9` por defecto, con un máximo de 50 elementos por página. La búsqueda trata `%` y `_` como caracteres literales. Swagger incluye esquemas, parámetros, permisos y errores de estas operaciones.
 
@@ -119,7 +119,7 @@ El porcentaje se calcula con las lecciones actuales y se redondea hacia abajo: 1
 
 Archivar o devolver un curso a borrador cierra nuevas inscripciones y lo retira del catálogo. Sus estudiantes conservan acceso y avance mediante «Mis cursos». Las lecturas y escrituras del aula bloquean el curso antes de la inscripción para verificar el acceso sobre un orden consistente con los cambios del instructor.
 
-Los listados y el progreso solo entregan temario, estados e información propia, sin contenido de lecciones ni respuestas correctas. `GET /lecciones/:id` entrega texto y video después de comprobar la inscripción y el desbloqueo; responde 403 sin contenido si falta cualquiera. Los cuestionarios del seed muestran su estado propio y mantienen el bloqueo del siguiente paso. El formulario de respuestas y la calificación se incorporan en el PR #6.
+Los listados y el progreso solo entregan temario, estados e información propia, sin contenido de lecciones ni respuestas correctas. `GET /lecciones/:id` entrega texto y video después de comprobar la inscripción y el desbloqueo; responde 403 sin contenido si falta cualquiera. En un cuestionario desbloqueado también entrega enunciados y opciones, sin `indiceCorrecto`.
 
 | Método | Ruta API                               | Acceso y resultado                                                                             |
 | ------ | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -130,6 +130,24 @@ Los listados y el progreso solo entregan temario, estados e información propia,
 | `POST` | `/api/lecciones/:id/completar`         | Estudiante inscrito; completa contenido con 200 y devuelve progreso actualizado. Cuerpo vacío. |
 
 Swagger documenta estos contratos y sus errores. Las rutas no aceptan consultar ni modificar el progreso de otro estudiante.
+
+## Cuestionarios y calificación
+
+El instructor dueño crea y edita preguntas desde el editor del curso, con entre 2 y 6 opciones distintas y una respuesta correcta. Puede definir una nota mínima entera de 1 a 100, con 70 por defecto. Cada cuestionario admite hasta 100 preguntas. Solo el editor autenticado del dueño y las respuestas de sus operaciones de gestión incluyen la clave correcta; estudiantes y visitantes nunca la reciben.
+
+El estudiante responde todas las preguntas y envía únicamente `{ respuestas: [{ preguntaId, opcion }] }`, con índices desde cero. El servidor comprueba que sean exactamente las preguntas del cuestionario, una sola vez, y que cada opción exista. Datos inválidos devuelven 422 sin consumir un intento. No se aceptan notas, aprobación, identidad ni número de intentos del cliente.
+
+La nota es el porcentaje de respuestas correctas, redondeado a dos decimales. Cada cuestionario permite como máximo tres intentos por inscripción, incluso con envíos simultáneos. Se conserva la mejor nota y una aprobación previa, aunque un intento posterior sea peor. El resultado distingue la nota y aprobación del intento actual de la mejor nota y del estado guardado; al aprobar se desbloquea el siguiente paso. Tras el tercer intento, el formulario queda deshabilitado y la API rechaza nuevos envíos con 409. Recargar conserva nota, intentos y progreso.
+
+Para mantener válidas las evaluaciones guardadas, después del primer intento de cualquier estudiante se bloquean cambios en las preguntas, en la nota mínima y la eliminación del cuestionario con 409. El instructor todavía puede aclarar el título, texto y video. Para cambiar la evaluación debe crear otro cuestionario. Tampoco se puede eliminar la última pregunta de un cuestionario publicado: primero se devuelve el curso a borrador. Estas decisiones no requieren entidades ni migraciones nuevas.
+
+| Método           | Ruta API                       | Acceso y resultado                                                                                                            |
+| ---------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `POST`           | `/api/lecciones/:id/preguntas` | Instructor dueño; crea pregunta con 201.                                                                                      |
+| `PUT` / `DELETE` | `/api/preguntas/:id`           | Instructor dueño; edita con 200 o elimina con 204.                                                                            |
+| `POST`           | `/api/lecciones/:id/intentos`  | Estudiante inscrito con lección desbloqueada; devuelve nota, aprobación del intento, mejor nota, intentos y progreso con 200. |
+
+El cuerpo de creación y edición de cuestionarios usa `tipo: "cuestionario"` y `notaMinima`, además del título y las instrucciones opcionales. Las preguntas usan `enunciado`, `opciones` e `indiceCorrecto`. Swagger documenta todos los esquemas y errores.
 
 ## Variables de entorno
 
@@ -163,7 +181,7 @@ docker compose up -d db
 npm test
 ```
 
-`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 48 pruebas comprueban estado, errores, CORS, migraciones, seed y restricciones del modelo; registro, JWT, perfil, revocación y roles; catálogo, publicación, propiedad, archivo y orden de lecciones; inscripción, contenido bloqueado, avance y notas propias. Incluyen inscripciones y finalizaciones simultáneas, idempotencia y bloqueo después de cuestionarios no aprobados. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
+`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 64 pruebas cubren autenticación, permisos, contratos, seed y restricciones; cursos, lecciones, inscripción y progreso; gestión de preguntas, respuestas ocultas, calificación, tres intentos y mejor nota. Incluyen solicitudes simultáneas, idempotencia, umbral exacto de aprobación y desbloqueo después de aprobar. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
 
 Para las pruebas de navegador, con los tres servicios levantados:
 
@@ -172,9 +190,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Las 36 pruebas cubren conexión, carga, error con reintento, ausencia de datos, navegación y ancho de 375 px; registro, sesión, perfil y revocación; catálogo y gestión de cursos; inscripción desde el detalle, progreso hasta el 100%, bloqueo, aislamiento entre estudiantes y paginación de «Mis cursos». Se puede elegir otra URL mediante `E2E_BASE_URL`.
+Las 44 pruebas cubren conexión, carga, error con reintento, ausencia de datos, navegación y ancho de 375 px; registro, sesión y perfil; catálogo, cursos, inscripción y aula; edición de preguntas, ciclo de reprobar y aprobar, conservación de mejor nota y agotamiento de intentos. Se puede elegir otra URL mediante `E2E_BASE_URL`.
 
-Las pruebas de navegador crean cuentas e inscripciones de prueba. Eliminan sus cursos sin inscritos; los que tienen inscritos se archivan, conservando los datos conforme a la regla de negocio. Un caso usa un curso del seed para verificar el bloqueo posterior al cuestionario, sin editar sus lecciones ni preguntas. Ejecutar la suite una vez sobre un arranque nuevo evita que registros acumulados de ejecuciones repetidas alcancen el límite de autenticación por IP.
+Las pruebas de navegador crean cuentas e inscripciones de prueba y reutilizan cuentas de instructor y de evaluación entre casos con cursos independientes. Eliminan sus cursos sin inscritos; los que tienen inscritos se archivan, conservando los datos conforme a la regla de negocio. Un caso usa un curso del seed para verificar el bloqueo posterior al cuestionario, sin editar sus lecciones ni preguntas. Ejecutar la suite una vez sobre un arranque nuevo evita que registros acumulados de ejecuciones repetidas alcancen el límite de autenticación por IP; la suite mantiene los límites reales de la aplicación.
 
 GitHub Actions ejecuta la compilación, Docker y ambas suites al abrir o actualizar un PR dirigido a `main`. Este flujo verifica el proyecto; la ejecución para la entrega sigue siendo Docker local.
 
@@ -213,9 +231,9 @@ Se mantienen las seis entidades del enunciado: Usuario, Curso, Leccion, Pregunta
 
 Se añade `sessionVersion` a Usuario para invalidar los JWT anteriores al cerrar sesión o cambiar la contraseña. La edición del perfil usa una transacción y bloqueo de fila para conservar esa versión ante peticiones concurrentes. Los campos `actualizadoEn` permiten registrar cambios; no se añaden entidades nuevas.
 
-`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa expone autenticación, perfil, catálogo, gestión de cursos y lecciones, inscripción y progreso. No hay listados públicos de usuarios ni entrega pública del contenido de lecciones o de respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
+`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa expone autenticación, perfil, catálogo, gestión de cursos y lecciones, inscripción, progreso y cuestionarios. No hay listados públicos de usuarios ni entrega pública del contenido de lecciones o de respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
 
-El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación (RT-B10), y ruteo, sesión, servicios, hooks y formularios (RT-F01 a RT-F05). El refactor aplica organización por responsabilidad y formato compartido. El bloque de cursos incorpora RF-04 a RF-09, RN-05 a RN-07 y propiedad de recursos, validación, listados y documentación. El de aprendizaje incorpora RF-10 a RF-13, RN-01, RN-04 y RN-08, con middleware de inscripción (RT-B03), validación (RT-B04) y documentación (RT-B10). La gestión y resolución de cuestionarios y el panel siguen pendientes.
+El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación (RT-B10), y ruteo, sesión, servicios, hooks y formularios (RT-F01 a RT-F05). El refactor aplica organización por responsabilidad y formato compartido. El bloque de cursos incorpora RF-04 a RF-09, RN-05 a RN-07 y propiedad de recursos, validación, listados y documentación. El de aprendizaje incorpora RF-10 a RF-13, RN-01, RN-04 y RN-08. El de cuestionarios incorpora RF-14 y RF-15, RN-02 y RN-03 y completa la comprobación de RN-01 con evaluación real, manteniendo RT-B03, RT-B04, RT-B06 y RT-B10. El panel RF-16 y la auditoría integral siguen pendientes.
 
 ## Integración por PRs
 

@@ -1,4 +1,5 @@
-import { Progreso } from '../db/models.js';
+import { Progreso, Pregunta } from '../db/models.js';
+import { publicQuestion } from '../serializers/public.js';
 import { ensure } from '../lib/errors.js';
 import { withEnrollment, lessonReference } from './enrollment-access.service.js';
 import { accessibleLesson } from './learning-access.service.js';
@@ -13,6 +14,18 @@ export async function lessonContent(userId, id) {
       cursoId: lesson.cursoId,
       contenido: lesson.contenido,
       videoUrl: lesson.videoUrl,
+      ...(lesson.tipo === 'cuestionario'
+        ? {
+            preguntas: (
+              await Pregunta.findAll({
+                where: { leccionId: id },
+                attributes: ['id', 'enunciado', 'opciones'],
+                order: [['id', 'ASC']],
+                transaction,
+              })
+            ).map(publicQuestion),
+          }
+        : {}),
     };
   });
 }

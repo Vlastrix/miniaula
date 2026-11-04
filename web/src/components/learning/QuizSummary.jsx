@@ -14,11 +14,9 @@ export default function QuizSummary({ lesson }) {
       <p className="mt-3 font-semibold">
         {lesson.completada ? 'Cuestionario aprobado.' : 'Pendiente de aprobación.'}
       </p>
-      {!lesson.completada && (
-        <p className="muted mt-3 text-sm">
-          La actividad para enviar respuestas estará disponible próximamente.
-        </p>
-      )}
+      <p className="muted mt-3 text-sm">
+        Intentos disponibles: {Math.max(0, 3 - lesson.intentos)} de 3.
+      </p>
     </section>
   );
 }

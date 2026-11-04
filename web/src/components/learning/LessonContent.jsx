@@ -1,9 +1,17 @@
 import { ExternalLink, CheckCircle2 } from 'lucide-react';
 import { Button, ErrorBox } from '../UI';
-import QuizSummary from './QuizSummary';
+import Quiz from '../quizzes/Quiz';
 import LessonNavigation from './LessonNavigation';
 
-export default function LessonContent({ snapshot, lesson, busy, error, onComplete }) {
+export default function LessonContent({
+  snapshot,
+  lesson,
+  busy,
+  error,
+  onComplete,
+  onAttempt,
+  quizResult,
+}) {
   const safeVideo = /^https?:\/\//i.test(lesson.videoUrl) ? lesson.videoUrl : null;
   return (
     <article className="panel learning-content">
@@ -23,7 +31,13 @@ export default function LessonContent({ snapshot, lesson, busy, error, onComplet
         </a>
       )}
       {lesson.tipo === 'cuestionario' ? (
-        <QuizSummary lesson={lesson} />
+        <Quiz
+          key={lesson.id}
+          lesson={lesson}
+          busy={busy}
+          result={quizResult}
+          onSubmit={onAttempt}
+        />
       ) : (
         <div className="mt-8 border-t border-slate-200 pt-6">
           {lesson.completada ? (

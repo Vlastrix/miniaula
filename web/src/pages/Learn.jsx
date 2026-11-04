@@ -27,6 +27,8 @@ export default function Learn() {
                 busy={learning.busy}
                 error={learning.error}
                 onComplete={learning.complete}
+                onAttempt={learning.attempt}
+                quizResult={learning.quizResult}
               />
             ) : (
               <EmptyState title="Todavía no hay lecciones">

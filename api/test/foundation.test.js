@@ -35,6 +35,9 @@ describe('Base de la API', () => {
       '/instructor/cursos/{id}',
       '/lecciones/{id}',
       '/lecciones/{id}/completar',
+      '/lecciones/{id}/intentos',
+      '/lecciones/{id}/preguntas',
+      '/preguntas/{id}',
       '/users/me',
     ]);
     assert.ok(response.body.paths['/health'].get.responses['503']);
@@ -47,6 +50,8 @@ describe('Base de la API', () => {
     assert.ok(response.body.paths['/cursos/{id}'].delete.responses['409']);
     assert.ok(response.body.paths['/lecciones/{id}'].get.responses['403']);
     assert.ok(response.body.paths['/cursos/{id}/inscripcion'].post.responses['201']);
+    assert.ok(response.body.paths['/lecciones/{id}/intentos'].post.responses['409']);
+    assert.ok(response.body.paths['/preguntas/{id}'].put.security.length);
   });
 
   it('devuelve el formato centralizado para rutas inexistentes y JSON inválido', async () => {

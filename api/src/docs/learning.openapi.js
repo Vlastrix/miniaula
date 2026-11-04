@@ -104,6 +104,11 @@ export const learningDocumentation = {
             cursoId: integer,
             contenido: { type: 'string' },
             videoUrl: { type: 'string' },
+            preguntas: {
+              type: 'array',
+              items: ref('StudentQuestion'),
+              description: 'Solo cuestionarios, sin índices correctos.',
+            },
           },
         },
       ],
