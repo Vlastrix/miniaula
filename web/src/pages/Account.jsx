@@ -20,6 +20,11 @@ export default function Account() {
       <Link className="btn mb-7" to={instructor ? '/instructor/cursos' : '/catalogo'}>
         {instructor ? 'Gestionar mis cursos' : 'Explorar cursos'} <ArrowRight size={17} />
       </Link>
+      {!instructor && (
+        <Link className="btn btn-secondary ml-0 mb-7 sm:ml-4" to="/mis-cursos">
+          Ver mi aprendizaje
+        </Link>
+      )}
       <section className="panel account-card">
         <Icon size={44} strokeWidth={1.4} />
         <div>

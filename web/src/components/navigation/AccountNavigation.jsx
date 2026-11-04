@@ -12,7 +12,9 @@ export default function AccountNavigation() {
       {user ? (
         <>
           <Link to={userHome(user)}>Mi espacio</Link>
-          {user.rol === 'instructor' && <Link to="/instructor/cursos">Mis cursos</Link>}
+          <Link to={user.rol === 'instructor' ? '/instructor/cursos' : '/mis-cursos'}>
+            Mis cursos
+          </Link>
           <Link to="/perfil">Mi perfil</Link>
           <button type="button" disabled={action.busy} onClick={() => action.run(logout)}>
             Cerrar sesión

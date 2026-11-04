@@ -4,7 +4,7 @@ Proyecto final de Ingeniería Web 2: una plataforma de cursos cortos para instru
 
 ## Estado
 
-La aplicación incluye base Docker, PostgreSQL y React, registro, sesión y perfil, además del catálogo público y la gestión de cursos y lecciones de contenido. La sesión persiste al recargar y las rutas se protegen por sesión, rol y propiedad del recurso. Inscripciones, avance, gestión de cuestionarios y panel se incorporarán en los siguientes PRs. Todavía no corresponde crear el tag de entrega.
+La aplicación incluye base Docker, PostgreSQL y React, registro, sesión y perfil, catálogo y gestión de cursos y lecciones, inscripción y aprendizaje con avance secuencial. La sesión persiste al recargar y las rutas se protegen por sesión, rol, propiedad, inscripción y desbloqueo. La gestión y resolución de cuestionarios y el panel se incorporarán en los siguientes PRs. Todavía no corresponde crear el tag de entrega.
 
 ## Requisitos y tecnologías
 
@@ -105,6 +105,32 @@ Los cuestionarios del seed aparecen en el temario y se pueden reordenar. Su crea
 
 Los listados usan `page=1` y `limit=9` por defecto, con un máximo de 50 elementos por página. La búsqueda trata `%` y `_` como caracteres literales. Swagger incluye esquemas, parámetros, permisos y errores de estas operaciones.
 
+## Inscripciones y aprendizaje
+
+- Desde el detalle público, un estudiante puede inscribirse y continuar el curso. Un visitante vuelve al mismo detalle después de iniciar sesión o registrarse.
+- `/mis-cursos`: lista paginada de las inscripciones del estudiante actual, con porcentaje, lecciones completadas y acceso para continuar o repasar.
+- `/aprender/:courseId` y `/aprender/:courseId/:lessonId`: aula protegida con temario, progreso, texto y enlace a video de la lección seleccionada. Los enlaces bloqueados no entregan contenido; una URL directa también respeta el bloqueo.
+
+Solo se admiten inscripciones en cursos publicados. Repetir una inscripción devuelve 409, incluso con peticiones simultáneas. El servidor obtiene al estudiante de la sesión y rechaza cualquier identidad, nota o progreso enviado por el cliente.
+
+La primera lección queda desbloqueada al inscribirse. Las siguientes exigen completar todos los pasos anteriores; si un paso es un cuestionario, debe estar completado y tener una mejor nota igual o superior a su nota mínima. Marcar contenido como completado es idempotente y devuelve el nuevo progreso. Esta operación no permite aprobar cuestionarios.
+
+El porcentaje se calcula con las lecciones actuales y se redondea hacia abajo: 1/3 = 33%, 2/3 = 66%, 3/3 = 100%. Un temario vacío devuelve 0% y no se considera terminado. Los estados se recalculan si el instructor agrega, elimina o reordena lecciones. El indicador `completado` almacenado se actualiza al completar una lección; las consultas calculan el estado vigente a partir del temario y los progresos, incluso si cambió el curso.
+
+Archivar o devolver un curso a borrador cierra nuevas inscripciones y lo retira del catálogo. Sus estudiantes conservan acceso y avance mediante «Mis cursos». Las lecturas y escrituras del aula bloquean el curso antes de la inscripción para verificar el acceso sobre un orden consistente con los cambios del instructor.
+
+Los listados y el progreso solo entregan temario, estados e información propia, sin contenido de lecciones ni respuestas correctas. `GET /lecciones/:id` entrega texto y video después de comprobar la inscripción y el desbloqueo; responde 403 sin contenido si falta cualquiera. Los cuestionarios del seed muestran su estado propio y mantienen el bloqueo del siguiente paso. El formulario de respuestas y la calificación se incorporan en el PR #6.
+
+| Método | Ruta API                               | Acceso y resultado                                                                             |
+| ------ | -------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `POST` | `/api/cursos/:id/inscripcion`          | Estudiante; crea inscripción con 201 o rechaza duplicado con 409. Cuerpo vacío.                |
+| `GET`  | `/api/inscripciones/mias?page=&limit=` | Estudiante; listado propio con `data` y `meta`.                                                |
+| `GET`  | `/api/cursos/:id/progreso`             | Estudiante inscrito; temario, estados, notas propias, porcentaje y siguiente lección.          |
+| `GET`  | `/api/lecciones/:id`                   | Estudiante inscrito; contenido de una lección desbloqueada o 403 sin contenido.                |
+| `POST` | `/api/lecciones/:id/completar`         | Estudiante inscrito; completa contenido con 200 y devuelve progreso actualizado. Cuerpo vacío. |
+
+Swagger documenta estos contratos y sus errores. Las rutas no aceptan consultar ni modificar el progreso de otro estudiante.
+
 ## Variables de entorno
 
 La plantilla [.env.example](.env.example) contiene ejemplos sin credenciales reales. Para desarrollar con Node localmente se puede copiar a `.env`, reemplazando los valores de ejemplo. Los secretos generados dentro de Docker no se escriben en el repositorio.
@@ -137,7 +163,7 @@ docker compose up -d db
 npm test
 ```
 
-`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 34 pruebas comprueban estado, errores, CORS, migraciones, seed y restricciones del modelo; registro, JWT, perfil, revocación y roles; catálogo, publicación, propiedad, archivo, contenido reservado y orden de lecciones, incluidas altas concurrentes. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
+`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 48 pruebas comprueban estado, errores, CORS, migraciones, seed y restricciones del modelo; registro, JWT, perfil, revocación y roles; catálogo, publicación, propiedad, archivo y orden de lecciones; inscripción, contenido bloqueado, avance y notas propias. Incluyen inscripciones y finalizaciones simultáneas, idempotencia y bloqueo después de cuestionarios no aprobados. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
 
 Para las pruebas de navegador, con los tres servicios levantados:
 
@@ -146,7 +172,9 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Las 24 pruebas cubren conexión, carga, error con reintento, ausencia de datos, navegación y ancho de 375 px; registro, sesión, perfil, revocación y sincronización entre pestañas; búsqueda y paginación del catálogo, temario reservado y gestión de cursos y lecciones desde React. Los escenarios nuevos crean cuentas de prueba y eliminan sus cursos al terminar. Se puede elegir otra URL mediante `E2E_BASE_URL`.
+Las 36 pruebas cubren conexión, carga, error con reintento, ausencia de datos, navegación y ancho de 375 px; registro, sesión, perfil y revocación; catálogo y gestión de cursos; inscripción desde el detalle, progreso hasta el 100%, bloqueo, aislamiento entre estudiantes y paginación de «Mis cursos». Se puede elegir otra URL mediante `E2E_BASE_URL`.
+
+Las pruebas de navegador crean cuentas e inscripciones de prueba. Eliminan sus cursos sin inscritos; los que tienen inscritos se archivan, conservando los datos conforme a la regla de negocio. Un caso usa un curso del seed para verificar el bloqueo posterior al cuestionario, sin editar sus lecciones ni preguntas. Ejecutar la suite una vez sobre un arranque nuevo evita que registros acumulados de ejecuciones repetidas alcancen el límite de autenticación por IP.
 
 GitHub Actions ejecuta la compilación, Docker y ambas suites al abrir o actualizar un PR dirigido a `main`. Este flujo verifica el proyecto; la ejecución para la entrega sigue siendo Docker local.
 
@@ -156,17 +184,17 @@ Para desarrollo interactivo, configurar `.env` con una conexión local y credenc
 
 Cada módulo reúne una responsabilidad y las páginas componen componentes con su lógica en hooks y servicios:
 
-| Carpeta                                        | Responsabilidad                                                                                   |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `api/src/routes`, `controllers`, `services`    | Rutas HTTP, adaptación de peticiones y reglas de negocio.                                         |
-| `api/src/schemas`, `middleware`, `serializers` | Validación de entradas, controles de acceso y representación pública de datos.                    |
-| `api/src/db/models`                            | Un modelo por entidad y registro central de asociaciones; la conexión está en `db/connection.js`. |
-| `api/src/db/seeds`                             | Datos de demostración usados por el seed reproducible.                                            |
-| `api/test`                                     | Suites de autenticación, cursos, base de datos y contratos HTTP, con preparación compartida.      |
-| `web/src/routes`, `layouts`, `pages`           | Ruteo, estructura de navegación y composición de pantallas.                                       |
-| `web/src/components`                           | Componentes de interfaz y formularios por dominio.                                                |
-| `web/src/hooks`, `context`                     | Estado, acciones, formularios y ciclo de vida de la sesión.                                       |
-| `web/src/services`                             | Almacenamiento local de sesión, cliente HTTP y operaciones de API por dominio.                    |
+| Carpeta                                        | Responsabilidad                                                                                           |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `api/src/routes`, `controllers`, `services`    | Rutas HTTP, adaptación de peticiones y reglas de negocio.                                                 |
+| `api/src/schemas`, `middleware`, `serializers` | Validación de entradas, controles de acceso y representación pública de datos.                            |
+| `api/src/db/models`                            | Un modelo por entidad y registro central de asociaciones; la conexión está en `db/connection.js`.         |
+| `api/src/db/seeds`                             | Datos de demostración usados por el seed reproducible.                                                    |
+| `api/test`                                     | Suites de autenticación, cursos, aprendizaje, base de datos y contratos HTTP, con preparación compartida. |
+| `web/src/routes`, `layouts`, `pages`           | Ruteo, estructura de navegación y composición de pantallas.                                               |
+| `web/src/components`                           | Componentes de interfaz y formularios por dominio.                                                        |
+| `web/src/hooks`, `context`                     | Estado, acciones, formularios y ciclo de vida de la sesión.                                               |
+| `web/src/services`                             | Almacenamiento local de sesión, cliente HTTP y operaciones de API por dominio.                            |
 
 `App.jsx` compone proveedores y rutas. `components/UI.jsx`, `services/api.js` y `api/src/db/models.js` reúnen exportaciones relacionadas para mantener estables sus puntos de entrada; no contienen reglas de negocio.
 
@@ -185,9 +213,9 @@ Se mantienen las seis entidades del enunciado: Usuario, Curso, Leccion, Pregunta
 
 Se añade `sessionVersion` a Usuario para invalidar los JWT anteriores al cerrar sesión o cambiar la contraseña. La edición del perfil usa una transacción y bloqueo de fila para conservar esa versión ante peticiones concurrentes. Los campos `actualizadoEn` permiten registrar cambios; no se añaden entidades nuevas.
 
-`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa expone autenticación, perfil, catálogo y gestión de cursos y lecciones. No hay listados públicos de usuarios ni entrega pública del contenido de lecciones o de respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
+`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa expone autenticación, perfil, catálogo, gestión de cursos y lecciones, inscripción y progreso. No hay listados públicos de usuarios ni entrega pública del contenido de lecciones o de respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
 
-El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación (RT-B10), y ruteo, sesión, servicios, hooks y formularios (RT-F01 a RT-F05). El refactor aplica organización por responsabilidad y formato compartido. El bloque de cursos incorpora RF-04 a RF-09, RN-05 a RN-07, propiedad de recursos (RT-B03), validación (RT-B04), listados (RT-B09) y documentación (RT-B10). Los requisitos de inscripciones, avance, cuestionarios y panel siguen pendientes.
+El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación (RT-B10), y ruteo, sesión, servicios, hooks y formularios (RT-F01 a RT-F05). El refactor aplica organización por responsabilidad y formato compartido. El bloque de cursos incorpora RF-04 a RF-09, RN-05 a RN-07 y propiedad de recursos, validación, listados y documentación. El de aprendizaje incorpora RF-10 a RF-13, RN-01, RN-04 y RN-08, con middleware de inscripción (RT-B03), validación (RT-B04) y documentación (RT-B10). La gestión y resolución de cuestionarios y el panel siguen pendientes.
 
 ## Integración por PRs
 
