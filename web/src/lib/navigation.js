@@ -1,5 +1,8 @@
 export const userHome = (user) => (user.rol === 'instructor' ? '/instructor' : '/estudiante');
 
 export function loginDestination(user, from) {
-  return ['/perfil', '/estudiante', '/instructor'].includes(from) ? from : userHome(user);
+  const allowed =
+    ['/perfil', '/estudiante', '/instructor'].includes(from) ||
+    /^\/instructor\/cursos(?:\/(?:nuevo|[1-9]\d*))?$/.test(from || '');
+  return allowed ? from : userHome(user);
 }
