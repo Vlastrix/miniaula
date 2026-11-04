@@ -24,6 +24,7 @@ export async function getSessionUser(token) {
       typeof payload.sub !== 'string' ||
       !/^[1-9]\d*$/.test(payload.sub) ||
       !Number.isSafeInteger(Number(payload.sub)) ||
+      Number(payload.sub) > 2147483647 ||
       !Number.isInteger(payload.version) ||
       payload.version < 0 ||
       !Number.isFinite(payload.exp)

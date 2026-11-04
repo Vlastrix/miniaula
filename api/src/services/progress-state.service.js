@@ -1,12 +1,5 @@
 import { Leccion, Progreso } from '../db/models.js';
-
-function completedLesson(lesson, progress) {
-  if (!progress?.completada) return false;
-  return (
-    lesson.tipo !== 'cuestionario' ||
-    (progress.mejorNota !== null && progress.mejorNota >= lesson.notaMinima)
-  );
-}
+import { isLessonCompleted } from '../lib/lesson-progress.js';
 
 export async function lessonStates(enrollment, transaction) {
   const lessons = await Leccion.findAll({
@@ -25,7 +18,7 @@ export async function lessonStates(enrollment, transaction) {
   return lessons.map((lesson) => {
     const state = byLesson.get(lesson.id);
     const unlocked = previousDone;
-    const completed = completedLesson(lesson, state);
+    const completed = isLessonCompleted(lesson, state);
     previousDone = previousDone && completed;
     return {
       ...lesson.toJSON(),

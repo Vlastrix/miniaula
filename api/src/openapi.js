@@ -2,20 +2,22 @@ import { authDocumentation } from './auth.openapi.js';
 import { courseDocumentation } from './docs/course.openapi.js';
 import { learningDocumentation } from './docs/learning.openapi.js';
 import { quizDocumentation } from './docs/quiz.openapi.js';
+import { summaryDocumentation } from './docs/summary.openapi.js';
 
 export const openapi = {
   openapi: '3.0.3',
   info: {
     title: 'MiniAula API',
-    version: '0.2.0',
+    version: '1.0.0-rc.1',
     description:
-      'API de estado, autenticación y perfil. Los demás módulos se documentarán al incorporarlos.',
+      'API de MiniAula: autenticación, perfil, cursos, lecciones, inscripciones, progreso, cuestionarios y panel del instructor.',
   },
   servers: [{ url: '/api' }],
   paths: {
     ...courseDocumentation.paths,
     ...learningDocumentation.paths,
     ...quizDocumentation.paths,
+    ...summaryDocumentation.paths,
     ...authDocumentation.paths,
     '/health': {
       get: {
@@ -55,6 +57,7 @@ export const openapi = {
       ...courseDocumentation.schemas,
       ...learningDocumentation.schemas,
       ...quizDocumentation.schemas,
+      ...summaryDocumentation.schemas,
       ...authDocumentation.schemas,
       Error: {
         type: 'object',

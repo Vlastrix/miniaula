@@ -1,12 +1,34 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import request from 'supertest';
+import express from 'express';
+import { errorHandler } from '../src/lib/errors.js';
 import { app } from '../src/app.js';
 import { useTestDatabase } from './helpers/database.js';
 
 useTestDatabase();
 
 describe('Base de la API', () => {
+  it('oculta el detalle interno de un error inesperado con respuesta 500 consistente', async () => {
+    const isolated = express();
+    const internal = new Error('Detalle privado de infraestructura');
+    isolated.get('/', () => {
+      throw internal;
+    });
+    isolated.use(errorHandler);
+    const original = console.error;
+    const logs = [];
+    console.error = (...values) => logs.push(values);
+    try {
+      const response = await request(isolated).get('/').expect(500);
+      assert.deepEqual(response.body, {
+        error: { code: 'INTERNAL_ERROR', message: 'Ocurrió un error inesperado.', details: null },
+      });
+      assert.equal(logs.length, 1);
+    } finally {
+      console.error = original;
+    }
+  });
   it('comprueba PostgreSQL sin entregar usuarios ni respuestas de cuestionarios', async () => {
     const response = await request(app).get('/api/health').expect(200);
     assert.deepEqual(response.body, { data: { status: 'ok', database: 'connected' } });
@@ -33,6 +55,7 @@ describe('Base de la API', () => {
       '/inscripciones/mias',
       '/instructor/cursos',
       '/instructor/cursos/{id}',
+      '/instructor/cursos/{id}/resumen',
       '/lecciones/{id}',
       '/lecciones/{id}/completar',
       '/lecciones/{id}/intentos',
@@ -52,6 +75,7 @@ describe('Base de la API', () => {
     assert.ok(response.body.paths['/cursos/{id}/inscripcion'].post.responses['201']);
     assert.ok(response.body.paths['/lecciones/{id}/intentos'].post.responses['409']);
     assert.ok(response.body.paths['/preguntas/{id}'].put.security.length);
+    assert.ok(response.body.paths['/instructor/cursos/{id}/resumen'].get.responses['403']);
   });
 
   it('devuelve el formato centralizado para rutas inexistentes y JSON inválido', async () => {
