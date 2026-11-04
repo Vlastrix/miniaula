@@ -151,7 +151,7 @@ test('catálogo maneja carga, error con reintento y búsqueda vacía', async ({ 
     return route.continue();
   });
   await page.goto('/catalogo?q=sin-resultados-imposibles');
-  await expect(page.getByRole('status').filter({ hasText: 'Cargando' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Cargando datos…' })).toBeVisible();
   complete();
   await expect(page.getByRole('alert')).toContainText('Catálogo temporalmente no disponible.');
   await page.getByRole('button', { name: 'Reintentar', exact: true }).click();
