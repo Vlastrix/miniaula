@@ -4,7 +4,7 @@ Proyecto final de Ingeniería Web 2: una plataforma de cursos cortos para instru
 
 ## Estado
 
-Segunda etapa ejecutable: base Docker, PostgreSQL y React, más registro, login, logout y edición del perfil propio. La sesión persiste al recargar y las rutas se protegen por sesión y rol. Los cursos y los demás flujos se incorporarán en las siguientes etapas. Todavía no corresponde crear el tag de entrega.
+La aplicación incluye base Docker, PostgreSQL y React, registro, sesión y perfil, además del catálogo público y la gestión de cursos y lecciones de contenido. La sesión persiste al recargar y las rutas se protegen por sesión, rol y propiedad del recurso. Inscripciones, avance, gestión de cuestionarios y panel se incorporarán en los siguientes PRs. Todavía no corresponde crear el tag de entrega.
 
 ## Requisitos y tecnologías
 
@@ -57,7 +57,7 @@ Contraseña inicial compartida exclusivamente para estos usuarios de demostraci�
 - `/registro`: crear una cuenta de estudiante o instructor.
 - `/login`: iniciar sesión y volver a la ruta protegida solicitada, o al espacio correspondiente al rol.
 - `/perfil`: consultar y editar nombre y correo; cambiar la contraseña exige la contraseña actual.
-- `/estudiante` y `/instructor`: espacios iniciales protegidos por rol. La gestión de cursos se incorpora en los siguientes bloques.
+- `/estudiante` y `/instructor`: espacios iniciales protegidos por rol, con acceso al catálogo y a la gestión de cursos según la cuenta.
 
 El cliente conserva el JWT y el perfil público en `localStorage`, valida la sesión con la API al recargar y sincroniza los cierres de sesión entre pestañas. Si no puede validar la sesión por un fallo de conexión, muestra un error con reintento antes de entregar la vista protegida. Un 401 de la sesión vigente la elimina; un 401 tardío de una sesión anterior no elimina una sesión nueva.
 
@@ -74,6 +74,36 @@ Las contraseñas nuevas requieren al menos 8 caracteres y admiten como máximo 7
 | `PUT`  | `/api/users/me`      | Autenticado; actualiza el perfil propio y devuelve sesión vigente.   |
 
 Swagger documenta los cuerpos, respuestas y autenticación de estas operaciones. Para probar rutas protegidas, obtener un JWT mediante registro o login y pegarlo en «Authorize».
+
+## Cursos y lecciones de contenido
+
+- `/catalogo`: catálogo público con búsqueda por título, categoría y paginación. Los filtros se conservan en la URL al recargar y cambiar de página.
+- `/cursos/:id`: detalle de un curso publicado con temario ordenado; la API no entrega texto, videos ni preguntas de las lecciones.
+- `/instructor/cursos`: cursos de la cuenta actual, incluidos borradores y archivados, con cantidades de lecciones e inscritos.
+- `/instructor/cursos/nuevo`: creación de un curso en borrador.
+- `/instructor/cursos/:id`: edición de metadatos, publicación, archivo, gestión de lecciones de contenido y cambio de orden.
+
+Un curso solo se publica si tiene al menos una lección. Los borradores y archivados quedan fuera del catálogo y del detalle público. Eliminar un curso con inscritos devuelve 409 y exige archivarlo; el archivo conserva sus inscripciones. La última lección de un curso publicado tampoco puede eliminarse hasta pasar el curso a borrador.
+
+Las lecciones admiten texto, enlace HTTP/HTTPS a video o ambos. Se agregan al final; al eliminarlas se recalculan posiciones consecutivas. Reordenar exige todos los IDs del curso una sola vez. Estas operaciones bloquean la fila del curso dentro de una transacción para evitar posiciones duplicadas ante cambios simultáneos. Los permisos se comprueban mediante middleware y nuevamente dentro de la transacción.
+
+Los cuestionarios del seed aparecen en el temario y se pueden reordenar. Su creación, edición y preguntas se incorporarán en el PR de cuestionarios. Esta etapa permite crear, editar y eliminar lecciones de contenido; no cambia el tipo de las lecciones existentes.
+
+| Método           | Ruta API                                 | Acceso y resultado                                                                    |
+| ---------------- | ---------------------------------------- | ------------------------------------------------------------------------------------- |
+| `GET`            | `/api/cursos?q=&categoria=&page=&limit=` | Público; solo publicados, con `data` y `meta` (`total`, `page`, `limit`, `pages`).    |
+| `GET`            | `/api/categorias`                        | Público; categorías de cursos publicados.                                             |
+| `GET`            | `/api/cursos/:id`                        | Público; detalle y temario sin contenido.                                             |
+| `GET`            | `/api/instructor/cursos`                 | Instructor; listado propio paginado.                                                  |
+| `GET`            | `/api/instructor/cursos/:id`             | Instructor dueño; editor con contenido de lecciones, sin respuestas de cuestionarios. |
+| `POST`           | `/api/cursos`                            | Instructor; crea borrador con 201.                                                    |
+| `PUT` / `DELETE` | `/api/cursos/:id`                        | Instructor dueño; actualiza con 200 o elimina con 204.                                |
+| `PATCH`          | `/api/cursos/:id/estado`                 | Instructor dueño; `borrador`, `publicado` o `archivado`.                              |
+| `POST`           | `/api/cursos/:id/lecciones`              | Instructor dueño; crea lección de contenido con 201.                                  |
+| `PUT` / `DELETE` | `/api/lecciones/:id`                     | Instructor dueño; actualiza contenido con 200 o elimina con 204.                      |
+| `PATCH`          | `/api/cursos/:id/lecciones/orden`        | Instructor dueño; recibe `{ leccionIds: [...] }`.                                     |
+
+Los listados usan `page=1` y `limit=9` por defecto, con un máximo de 50 elementos por página. La búsqueda trata `%` y `_` como caracteres literales. Swagger incluye esquemas, parámetros, permisos y errores de estas operaciones.
 
 ## Variables de entorno
 
@@ -107,7 +137,7 @@ docker compose up -d db
 npm test
 ```
 
-`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Comprueba estado, errores, CORS, migraciones, seed y restricciones del modelo, además del registro, JWT, perfil propio, revocación, roles y límite de login, sin borrar datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
+`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 34 pruebas comprueban estado, errores, CORS, migraciones, seed y restricciones del modelo; registro, JWT, perfil, revocación y roles; catálogo, publicación, propiedad, archivo, contenido reservado y orden de lecciones, incluidas altas concurrentes. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
 
 Para las pruebas de navegador, con los tres servicios levantados:
 
@@ -116,7 +146,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Estas pruebas cubren la conexión de React con la API, carga, error con reintento, ausencia de datos, navegación de la SPA y ancho de 375 px. También recorren registro de ambos roles, login, persistencia, edición de perfil, cambio de contraseña, cierre de sesión, permisos por rol, sincronización entre pestañas y errores al restaurar la sesión. Se puede elegir otra URL mediante `E2E_BASE_URL`.
+Las 24 pruebas cubren conexión, carga, error con reintento, ausencia de datos, navegación y ancho de 375 px; registro, sesión, perfil, revocación y sincronización entre pestañas; búsqueda y paginación del catálogo, temario reservado y gestión de cursos y lecciones desde React. Los escenarios nuevos crean cuentas de prueba y eliminan sus cursos al terminar. Se puede elegir otra URL mediante `E2E_BASE_URL`.
 
 GitHub Actions ejecuta la compilación, Docker y ambas suites al abrir o actualizar un PR dirigido a `main`. Este flujo verifica el proyecto; la ejecución para la entrega sigue siendo Docker local.
 
@@ -132,7 +162,7 @@ Cada módulo reúne una responsabilidad y las páginas componen componentes con 
 | `api/src/schemas`, `middleware`, `serializers` | Validación de entradas, controles de acceso y representación pública de datos.                    |
 | `api/src/db/models`                            | Un modelo por entidad y registro central de asociaciones; la conexión está en `db/connection.js`. |
 | `api/src/db/seeds`                             | Datos de demostración usados por el seed reproducible.                                            |
-| `api/test`                                     | Suites de autenticación, base de datos y contratos HTTP, con preparación compartida.              |
+| `api/test`                                     | Suites de autenticación, cursos, base de datos y contratos HTTP, con preparación compartida.      |
 | `web/src/routes`, `layouts`, `pages`           | Ruteo, estructura de navegación y composición de pantallas.                                       |
 | `web/src/components`                           | Componentes de interfaz y formularios por dominio.                                                |
 | `web/src/hooks`, `context`                     | Estado, acciones, formularios y ciclo de vida de la sesión.                                       |
@@ -155,18 +185,19 @@ Se mantienen las seis entidades del enunciado: Usuario, Curso, Leccion, Pregunta
 
 Se añade `sessionVersion` a Usuario para invalidar los JWT anteriores al cerrar sesión o cambiar la contraseña. La edición del perfil usa una transacción y bloqueo de fila para conservar esa versión ante peticiones concurrentes. Los campos `actualizadoEn` permiten registrar cambios; no se añaden entidades nuevas.
 
-`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa también expone los endpoints de autenticación y perfil indicados arriba; no hay listados públicos de usuarios, contenido de lecciones ni respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
+`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa expone autenticación, perfil, catálogo y gestión de cursos y lecciones. No hay listados públicos de usuarios ni entrega pública del contenido de lecciones o de respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
 
-El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación de sus endpoints (RT-B10), y ruteo, estado de sesión, servicios, hooks y formularios (RT-F01 a RT-F05). Los permisos y requisitos de negocio de los demás módulos siguen pendientes.
+El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación (RT-B10), y ruteo, sesión, servicios, hooks y formularios (RT-F01 a RT-F05). El refactor aplica organización por responsabilidad y formato compartido. El bloque de cursos incorpora RF-04 a RF-09, RN-05 a RN-07, propiedad de recursos (RT-B03), validación (RT-B04), listados (RT-B09) y documentación (RT-B10). Los requisitos de inscripciones, avance, cuestionarios y panel siguen pendientes.
 
-## Etapas de integración
+## Integración por PRs
 
 1. Estructura ejecutable, base de datos, migraciones y Docker.
 2. Registro, sesión y perfil en API y React.
-3. Catálogo, creación, edición y publicación de cursos con lecciones de contenido.
-4. Inscripción, contenido desbloqueado y avance secuencial.
-5. Cuestionarios, intentos limitados y calificación.
-6. Panel del instructor, verificación integral y preparación de entrega.
+3. Refactor de organización, legibilidad y formato compartido.
+4. Catálogo, creación, edición y publicación de cursos con lecciones de contenido.
+5. Inscripción, contenido desbloqueado y avance secuencial.
+6. Cuestionarios, intentos limitados y calificación.
+7. Panel del instructor, verificación integral y preparación de entrega.
 
 Cada etapa debe funcionar con lo integrado hasta ese momento y presentar evidencia de las comprobaciones aplicables. El tag `v1.0.0` se creará al cerrar y verificar la entrega completa.
 

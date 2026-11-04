@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen } from 'lucide-react';
+import { Link } from 'react-router';
 import ServiceStatus from '../components/ServiceStatus';
 
 export default function Home() {
@@ -19,12 +20,12 @@ export default function Home() {
             Un espacio para aprender, practicar y compartir lo que sabes. A tu ritmo, una lección a
             la vez.
           </p>
-          <a
-            href="#estado"
+          <Link
+            to="/catalogo"
             className="primary-link mt-8 inline-flex items-center gap-3 rounded-xl px-5 py-3 font-semibold"
           >
-            Conoce MiniAula <ArrowRight size={18} />
-          </a>
+            Explorar cursos <ArrowRight size={18} />
+          </Link>
         </section>
         <div aria-hidden="true" className="learning-art rounded-[2rem] p-8 sm:p-12">
           <BookOpen size={76} strokeWidth={1.3} />

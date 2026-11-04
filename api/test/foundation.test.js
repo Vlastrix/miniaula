@@ -21,12 +21,26 @@ describe('Base de la API', () => {
       '/auth/login',
       '/auth/logout',
       '/auth/register',
+      '/categorias',
+      '/cursos',
+      '/cursos/{id}',
+      '/cursos/{id}/estado',
+      '/cursos/{id}/lecciones',
+      '/cursos/{id}/lecciones/orden',
       '/health',
+      '/instructor/cursos',
+      '/instructor/cursos/{id}',
+      '/lecciones/{id}',
       '/users/me',
     ]);
     assert.ok(response.body.paths['/health'].get.responses['503']);
     assert.equal(response.body.components.securitySchemes.bearerAuth.scheme, 'bearer');
     assert.ok(response.body.paths['/users/me'].put.security.length);
+    assert.ok(response.body.paths['/cursos/{id}/lecciones/orden'].patch.security.length);
+    assert.ok(
+      response.body.paths['/cursos'].get.parameters.some((parameter) => parameter.name === 'page'),
+    );
+    assert.ok(response.body.paths['/cursos/{id}'].delete.responses['409']);
   });
 
   it('devuelve el formato centralizado para rutas inexistentes y JSON inválido', async () => {

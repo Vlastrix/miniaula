@@ -17,6 +17,9 @@ export default function Account() {
           ? 'Comparte lo que sabes. Cada idea puede abrir un nuevo camino.'
           : 'Tu curiosidad te lleva más lejos. Sigue aprendiendo a tu ritmo.'}
       </PageHeading>
+      <Link className="btn mb-7" to={instructor ? '/instructor/cursos' : '/catalogo'}>
+        {instructor ? 'Gestionar mis cursos' : 'Explorar cursos'} <ArrowRight size={17} />
+      </Link>
       <section className="panel account-card">
         <Icon size={44} strokeWidth={1.4} />
         <div>

@@ -6,12 +6,19 @@ import NotFound from '../pages/NotFound';
 import Auth from '../pages/Auth';
 import Profile from '../pages/Profile';
 import Account from '../pages/Account';
+import Catalog from '../pages/Catalog';
+import CourseDetail from '../pages/CourseDetail';
+import InstructorCourses from '../pages/InstructorCourses';
+import CourseCreate from '../pages/CourseCreate';
+import CourseEditor from '../pages/CourseEditor';
 
 export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
         <Route index element={<Home />} />
+        <Route path="catalogo" element={<Catalog />} />
+        <Route path="cursos/:id" element={<CourseDetail />} />
         <Route path="login" element={<Auth key="login" />} />
         <Route path="registro" element={<Auth key="registro" register />} />
         <Route element={<ProtectedRoute />}>
@@ -22,6 +29,9 @@ export default function AppRoutes() {
         </Route>
         <Route element={<ProtectedRoute role="instructor" />}>
           <Route path="instructor" element={<Account />} />
+          <Route path="instructor/cursos" element={<InstructorCourses />} />
+          <Route path="instructor/cursos/nuevo" element={<CourseCreate />} />
+          <Route path="instructor/cursos/:id" element={<CourseEditor />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

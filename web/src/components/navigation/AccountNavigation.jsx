@@ -8,9 +8,11 @@ export default function AccountNavigation() {
   const action = useAction();
   return (
     <nav aria-label="Navegación principal" className="account-nav">
+      <Link to="/catalogo">Catálogo</Link>
       {user ? (
         <>
           <Link to={userHome(user)}>Mi espacio</Link>
+          {user.rol === 'instructor' && <Link to="/instructor/cursos">Mis cursos</Link>}
           <Link to="/perfil">Mi perfil</Link>
           <button type="button" disabled={action.busy} onClick={() => action.run(logout)}>
             Cerrar sesión
