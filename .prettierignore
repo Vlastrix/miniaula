@@ -1,0 +1,10 @@
+.local/
+AGENTS.private.md
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+package-lock.json
+*.pdf
+.env*

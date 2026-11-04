@@ -2,17 +2,31 @@
   "name": "miniaula",
   "version": "1.0.0",
   "private": true,
-  "workspaces": ["api", "web"],
+  "workspaces": [
+    "api",
+    "web"
+  ],
   "scripts": {
     "dev:api": "npm run dev -w api",
     "dev:web": "npm run dev -w web",
     "build": "npm run build -w web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "npm run test -w api",
     "test:e2e": "playwright test",
     "db:migrate": "npm run db:migrate -w api",
     "db:seed": "npm run db:seed -w api"
   },
-  "devDependencies": {"@playwright/test": "^1.56.0"},
-  "overrides": {"sequelize": {"uuid": "^11.1.1"}},
-  "engines": {"node": ">=22.12"}
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "prettier": "3.9.10"
+  },
+  "overrides": {
+    "sequelize": {
+      "uuid": "^11.1.1"
+    }
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
 }

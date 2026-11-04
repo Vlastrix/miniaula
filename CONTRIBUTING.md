@@ -2,7 +2,7 @@
 
 1. Actualizar `main` con `git pull --ff-only origin main` y crear una rama por tarea.
 2. Implementar un cambio concreto que funcione con los bloques ya integrados.
-3. Comprobar la identidad del autor y revisar `git diff --cached` antes del commit.
+3. Aplicar el formato con `npm run format`, comprobarlo con `npm run format:check` y ejecutar las pruebas del flujo afectado. Comprobar la identidad del autor y revisar `git diff --cached` antes del commit.
 4. Subir la rama por el remoto correspondiente y abrir el PR con la cuenta de su autor.
 5. Describir el resultado, los requisitos RF/RN/RT afectados y las comprobaciones ejecutadas. Usar la plantilla de PR.
 6. Solicitar y resolver la revisión real del compañero antes de integrar en `main`.

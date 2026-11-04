@@ -8,15 +8,15 @@ services:
       POSTGRES_PASSWORD_FILE: /run/miniaula/db-password
       INITIAL_DB_PASSWORD: ${DB_PASSWORD:-}
       INITIAL_JWT_SECRET: ${JWT_SECRET:-}
-    entrypoint: ["/bin/sh", "/opt/miniaula/db-entrypoint.sh"]
+    entrypoint: ['/bin/sh', '/opt/miniaula/db-entrypoint.sh']
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - local_secrets:/run/miniaula
       - ./docker/db-entrypoint.sh:/opt/miniaula/db-entrypoint.sh:ro
     ports:
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
+      - '127.0.0.1:${DB_PORT:-5432}:5432'
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -42,9 +42,15 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${API_PORT:-3000}:3000"
+      - '127.0.0.1:${API_PORT:-3000}:3000'
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
       interval: 10s
       timeout: 5s
       retries: 15
@@ -59,7 +65,7 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${WEB_PORT:-8080}:80"
+      - '127.0.0.1:${WEB_PORT:-8080}:80'
     restart: unless-stopped
 volumes:
   postgres_data:

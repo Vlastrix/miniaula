@@ -18,6 +18,15 @@
 ## Calidad y arquitectura
 
 - Escribir funciones cortas con una sola responsabilidad y evitar lógica duplicada.
+- Organizar el código en archivos por responsabilidad y dominio, con nombres descriptivos y dependencias explícitas. Extraer módulos cuando hagan más clara una responsabilidad o permitan reutilizarla.
+- En React, separar páginas, componentes, layouts, rutas, hooks, contextos y servicios. Mantener `App.jsx` como composición de proveedores y rutas; ubicar la lógica de formularios y sesión en hooks y servicios.
+- Separar almacenamiento de sesión, configuración del cliente HTTP y operaciones de API por dominio. Mantener los componentes centrados en presentar datos e interacciones.
+- En la API, mantener esquemas de validación, middlewares, servicios, serializadores y modelos en sus archivos correspondientes. Definir los modelos por entidad y centralizar la conexión y las asociaciones del ORM.
+- Los archivos de entrada pueden reunir exportaciones de módulos relacionados; mantenerlos libres de reglas de negocio.
+- Escribir JSX, objetos y condiciones con formato legible; evitar comprimir varias responsabilidades en una línea. Usar el formato compartido de Prettier con `npm run format` y comprobarlo con `npm run format:check`.
+- Usar comentarios para explicar decisiones o restricciones que no sean evidentes al leer el código. Mantener las pruebas organizadas por flujo o dominio.
+- Aplicar conjuntamente las buenas prácticas del PDF: funciones claras, capas separadas, validación, códigos HTTP correctos, errores consistentes, permisos del servidor y protección de secretos.
+- Al refactorizar, conservar los contratos y las reglas de negocio y ejecutar las comprobaciones de los flujos afectados, incluida la compilación y el arranque con Docker cuando corresponda.
 - Separar `routes → controllers → services → repositories` o modelos del ORM. Los controladores no contienen reglas de negocio ni consultas directas.
 - En NestJS, aplicar los equivalentes del PDF: módulos por dominio, controladores, servicios, DTOs con `class-validator`, guards y un exception filter global.
 - Validar `body`, `params` y `query` antes del controlador con Zod o Joi en Express.
