@@ -6,6 +6,10 @@ export async function getHealth() {
     await db.authenticate();
     return { status: 'ok', database: 'connected' };
   } catch {
-    throw new AppError(503, 'DATABASE_UNAVAILABLE', 'El servicio no está disponible temporalmente.');
+    throw new AppError(
+      503,
+      'DATABASE_UNAVAILABLE',
+      'El servicio no está disponible temporalmente.',
+    );
   }
 }

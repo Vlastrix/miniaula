@@ -23,9 +23,11 @@ const schema = z.object({
 const password = secret('DB_PASSWORD');
 export const config = schema.parse({
   port: process.env.PORT,
-  databaseUrl: process.env.DATABASE_URL || (password
-    ? `postgres://${encodeURIComponent(process.env.DB_USER || 'miniaula')}:${encodeURIComponent(password)}@${process.env.DB_HOST || 'db'}:5432/${process.env.DB_NAME || 'miniaula'}`
-    : undefined),
+  databaseUrl:
+    process.env.DATABASE_URL ||
+    (password
+      ? `postgres://${encodeURIComponent(process.env.DB_USER || 'miniaula')}:${encodeURIComponent(password)}@${process.env.DB_HOST || 'db'}:5432/${process.env.DB_NAME || 'miniaula'}`
+      : undefined),
   jwtSecret: secret('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN,
   frontendOrigin: process.env.FRONTEND_ORIGIN,

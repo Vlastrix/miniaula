@@ -25,5 +25,7 @@ export function errorHandler(error, req, res, next) {
     console.error('Error interno:', error.name, error.message);
     err = new AppError(500, 'INTERNAL_ERROR', 'Ocurrió un error inesperado.');
   }
-  res.status(err.status).json({ error: { code: err.code, message: err.message, details: err.details } });
+  res
+    .status(err.status)
+    .json({ error: { code: err.code, message: err.message, details: err.details } });
 }
