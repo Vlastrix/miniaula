@@ -33,6 +33,8 @@ export default function CourseEditor() {
               />
             </section>
             <LessonManager
+              selected={editor.selectedLessonId}
+              onSelect={editor.setSelectedLessonId}
               course={course}
               busy={action.busy}
               onReload={resource.reload}

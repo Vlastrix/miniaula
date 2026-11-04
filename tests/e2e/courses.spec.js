@@ -2,18 +2,29 @@ import { test as base, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 
 const test = base.extend({
-  teacher: async ({ page }, use) => {
-    const response = await page.request.post('/api/auth/register', {
-      data: {
-        nombre: 'Instructor de cursos',
-        email: `cursos-${randomUUID()}@miniaula.test`,
-        password: 'CursosE2E2026!',
-        rol: 'instructor',
-      },
-    });
-    expect(response.status()).toBe(201);
-    const session = (await response.json()).data;
-    const headers = { Authorization: `Bearer ${session.token}` };
+  courseTeacher: [
+    async ({ playwright }, use) => {
+      const api = await playwright.request.newContext({
+        baseURL: process.env.E2E_BASE_URL || 'http://localhost:8080',
+      });
+      const response = await api.post('/api/auth/register', {
+        data: {
+          nombre: 'Instructor de cursos',
+          email: `cursos-${randomUUID()}@miniaula.test`,
+          password: 'CursosE2E2026!',
+          rol: 'instructor',
+        },
+      });
+      expect(response.status()).toBe(201);
+      const session = (await response.json()).data;
+      const headers = { Authorization: `Bearer ${session.token}` };
+      await use({ session, headers });
+      await api.dispose();
+    },
+    { scope: 'worker' },
+  ],
+  teacher: async ({ page, courseTeacher }, use) => {
+    const { session, headers } = courseTeacher;
     await page.goto('/');
     await page.evaluate(
       (value) => localStorage.setItem('miniaula.session', JSON.stringify(value)),

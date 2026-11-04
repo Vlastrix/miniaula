@@ -10,6 +10,7 @@ export function useCourseEditor(id) {
   const action = useAction();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState(null);
+  const [selectedLessonId, setSelectedLessonId] = useState(null);
   async function changeState(state) {
     if (await action.run(() => courseApi.changeState(id, state), 'Estado del curso actualizado.'))
       resource.reload();
@@ -35,5 +36,15 @@ export function useCourseEditor(id) {
       else resource.reload();
     }
   }
-  return { resource, action, deleting, setDeleting, changeState, reorder, remove };
+  return {
+    resource,
+    action,
+    deleting,
+    setDeleting,
+    changeState,
+    reorder,
+    remove,
+    selectedLessonId,
+    setSelectedLessonId,
+  };
 }
