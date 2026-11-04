@@ -22,6 +22,9 @@ export default function CourseEditor() {
             <PageHeading eyebrow="DALE FORMA AL APRENDIZAJE" title={course.titulo}>
               Una idea clara. Un paso a la vez.
             </PageHeading>
+            <Link className="btn btn-secondary mb-6" to={`/instructor/cursos/${course.id}/panel`}>
+              Ver panel del curso
+            </Link>
             <ErrorBox error={deleting ? null : action.error} />
             <CourseStateControls course={course} busy={action.busy} onChange={editor.changeState} />
             <section className="panel">

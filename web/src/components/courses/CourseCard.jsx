@@ -30,6 +30,14 @@ export default function CourseCard({ course, instructor = false }) {
       >
         {instructor ? 'Editar curso' : 'Ver curso'} <ArrowRight size={17} />
       </Link>
+      {instructor && (
+        <Link
+          className="mt-3 font-semibold text-indigo-600"
+          to={`/instructor/cursos/${course.id}/panel`}
+        >
+          Ver panel
+        </Link>
+      )}
     </article>
   );
 }

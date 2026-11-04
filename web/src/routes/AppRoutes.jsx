@@ -11,6 +11,7 @@ import CourseDetail from '../pages/CourseDetail';
 import InstructorCourses from '../pages/InstructorCourses';
 import CourseCreate from '../pages/CourseCreate';
 import CourseEditor from '../pages/CourseEditor';
+import InstructorPanel from '../pages/InstructorPanel';
 import MyCourses from '../pages/MyCourses';
 import Learn from '../pages/Learn';
 
@@ -37,6 +38,7 @@ export default function AppRoutes() {
           <Route path="instructor/cursos" element={<InstructorCourses />} />
           <Route path="instructor/cursos/nuevo" element={<CourseCreate />} />
           <Route path="instructor/cursos/:id" element={<CourseEditor />} />
+          <Route path="instructor/cursos/:id/panel" element={<InstructorPanel />} />
         </Route>
         <Route path="*" element={<NotFound />} />
       </Route>

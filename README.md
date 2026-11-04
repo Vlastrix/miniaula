@@ -4,7 +4,9 @@ Proyecto final de Ingeniería Web 2: una plataforma de cursos cortos para instru
 
 ## Estado
 
-La aplicación incluye Docker, PostgreSQL y React, registro, sesión y perfil, catálogo y gestión de cursos y lecciones, inscripción, aprendizaje secuencial y cuestionarios calificados en el servidor. La sesión persiste al recargar y las rutas se protegen por sesión, rol, propiedad, inscripción y desbloqueo. El panel y la verificación integral de entrega corresponden al siguiente PR. Todavía no corresponde crear el tag de entrega.
+La aplicación incluye Docker, PostgreSQL y React, registro, sesión y perfil, catálogo y gestión de cursos y lecciones, inscripción, aprendizaje secuencial, cuestionarios calificados en el servidor y panel del instructor. La sesión persiste al recargar y las rutas se protegen por sesión, rol, propiedad, inscripción y desbloqueo.
+
+La [matriz de verificación](docs/VERIFICACION.md) relaciona los requisitos con su implementación y pruebas. La [guía de entrega](docs/ENTREGA.md) detalla la demostración y la defensa. **Falta grabar el video obligatorio, añadir aquí su enlace y comprobar su acceso**. El tag `v1.0.0` queda pendiente de la integración y revisión final de todos los entregables.
 
 ## Requisitos y tecnologías
 
@@ -149,6 +151,17 @@ Para mantener válidas las evaluaciones guardadas, después del primer intento d
 
 El cuerpo de creación y edición de cuestionarios usa `tipo: "cuestionario"` y `notaMinima`, además del título y las instrucciones opcionales. Las preguntas usan `enunciado`, `opciones` e `indiceCorrecto`. Swagger documenta todos los esquemas y errores.
 
+## Panel del instructor
+
+Desde «Mis cursos» o el editor se accede a `/instructor/cursos/:id/panel`. La API `GET /api/instructor/cursos/:id/resumen?page=1&limit=9` exige sesión, rol instructor y propiedad del curso, también para borradores y archivados.
+
+- **Inscritos:** total de inscripciones del curso.
+- **Progreso promedio:** lecciones completadas entre todas las combinaciones estudiante/lección del temario actual, multiplicado por 100 y redondeado a dos decimales al final. Sin estudiantes o lecciones, es cero. Un cuestionario cuenta como completado solo si está aprobado.
+- **Nota promedio:** promedio de las mejores notas de cada cuestionario actual rendido por cada estudiante; incluye ceros y excluye evaluaciones sin intentos. Cada evaluación rendida tiene el mismo peso. Sin notas, devuelve `null` y la interfaz muestra «Sin notas».
+- **Mayor detención:** primera lección pendiente de cada estudiante; se elige la que acumula más estudiantes. En empate se usa el orden del temario; con todos terminados devuelve `null`. Es un indicador del avance actual, sin medición de tiempo de permanencia.
+
+El resumen añade completados por lección y una lista paginada de estudiantes con nombre, avance, nota promedio y estado. La paginación solo afecta esa lista; los indicadores siempre usan el curso completo. El porcentaje individual conserva el redondeo hacia abajo del aula. No expone correos, hashes, contenidos ni claves correctas.
+
 ## Variables de entorno
 
 La plantilla [.env.example](.env.example) contiene ejemplos sin credenciales reales. Para desarrollar con Node localmente se puede copiar a `.env`, reemplazando los valores de ejemplo. Los secretos generados dentro de Docker no se escriben en el repositorio.
@@ -181,7 +194,7 @@ docker compose up -d db
 npm test
 ```
 
-`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 64 pruebas cubren autenticación, permisos, contratos, seed y restricciones; cursos, lecciones, inscripción y progreso; gestión de preguntas, respuestas ocultas, calificación, tres intentos y mejor nota. Incluyen solicitudes simultáneas, idempotencia, umbral exacto de aprobación y desbloqueo después de aprobar. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
+`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 75 pruebas cubren autenticación, permisos, contratos, seed y restricciones; cursos, lecciones, inscripción y progreso; gestión de preguntas, respuestas ocultas, calificación, tres intentos, mejor nota y panel del instructor. Incluyen solicitudes simultáneas, idempotencia, umbral exacto de aprobación, desbloqueo después de aprobar, promedios con datos conocidos y errores internos sin detalles privados. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
 
 Para las pruebas de navegador, con los tres servicios levantados:
 
@@ -190,7 +203,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-Las 44 pruebas cubren conexión, carga, error con reintento, ausencia de datos, navegación y ancho de 375 px; registro, sesión y perfil; catálogo, cursos, inscripción y aula; edición de preguntas, ciclo de reprobar y aprobar, conservación de mejor nota y agotamiento de intentos. Se puede elegir otra URL mediante `E2E_BASE_URL`.
+Las 50 pruebas cubren conexión, carga, error con reintento, ausencia de datos, navegación y ancho de 375 px; registro, sesión y perfil; catálogo, cursos, inscripción y aula; edición de preguntas, ciclo de reprobar y aprobar, conservación de mejor nota, agotamiento de intentos y actualización del panel después del aprendizaje real. Se puede elegir otra URL mediante `E2E_BASE_URL`.
 
 Las pruebas de navegador crean cuentas e inscripciones de prueba y reutilizan cuentas de instructor y de evaluación entre casos con cursos independientes. Eliminan sus cursos sin inscritos; los que tienen inscritos se archivan, conservando los datos conforme a la regla de negocio. Un caso usa un curso del seed para verificar el bloqueo posterior al cuestionario, sin editar sus lecciones ni preguntas. Ejecutar la suite una vez sobre un arranque nuevo evita que registros acumulados de ejecuciones repetidas alcancen el límite de autenticación por IP; la suite mantiene los límites reales de la aplicación.
 
@@ -225,15 +238,15 @@ npm run format:check
 
 El primer comando aplica el formato y el segundo lo verifica, también en GitHub Actions antes de compilar. Se excluyen archivos privados, respaldos, dependencias y resultados generados. Estas herramientas son para desarrollo; la aplicación se sigue ejecutando únicamente con Docker.
 
-## Modelo y alcance de esta etapa
+## Modelo y alcance
 
-Se mantienen las seis entidades del enunciado: Usuario, Curso, Leccion, Pregunta, Inscripcion y Progreso. Las claves foráneas y las restricciones únicas impiden repetir inscripciones, progreso u orden de lecciones. La base restringe los intentos a 0–3 y las notas a 0–100. Estas restricciones apoyan las reglas de negocio; sus validaciones y permisos HTTP se implementarán junto con cada flujo.
+Se mantienen las seis entidades del enunciado: Usuario, Curso, Leccion, Pregunta, Inscripcion y Progreso. Las claves foráneas y las restricciones únicas impiden repetir inscripciones, progreso u orden de lecciones. La base restringe los intentos a 0–3 y las notas a 0–100. Estas restricciones complementan las validaciones y los permisos HTTP de cada flujo.
 
 Se añade `sessionVersion` a Usuario para invalidar los JWT anteriores al cerrar sesión o cambiar la contraseña. La edición del perfil usa una transacción y bloqueo de fila para conservar esa versión ante peticiones concurrentes. Los campos `actualizadoEn` permiten registrar cambios; no se añaden entidades nuevas.
 
-`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. Esta etapa expone autenticación, perfil, catálogo, gestión de cursos y lecciones, inscripción, progreso y cuestionarios. No hay listados públicos de usuarios ni entrega pública del contenido de lecciones o de respuestas correctas. Swagger documenta solo las operaciones ya implementadas.
+`GET /api/health` consulta PostgreSQL y responde 200 si está disponible o 503 si falla. La API expone autenticación, perfil, catálogo, gestión de cursos y lecciones, inscripción, progreso, cuestionarios y resumen del instructor. No hay listados públicos de usuarios ni entrega pública del contenido de lecciones o de respuestas correctas. Swagger documenta las operaciones implementadas; su versión `1.0.0-rc.1` identifica el contrato candidato y no crea un tag de Git.
 
-El primer bloque corresponde a RT-B01, RT-B05, RT-B07, RT-B08, RT-B11 y RT-B12 y a la base visual y Docker de React. El segundo incorpora RF-01 a RF-03, RT-B02, validación y seguridad de autenticación (RT-B04 y RT-B06), documentación (RT-B10), y ruteo, sesión, servicios, hooks y formularios (RT-F01 a RT-F05). El refactor aplica organización por responsabilidad y formato compartido. El bloque de cursos incorpora RF-04 a RF-09, RN-05 a RN-07 y propiedad de recursos, validación, listados y documentación. El de aprendizaje incorpora RF-10 a RF-13, RN-01, RN-04 y RN-08. El de cuestionarios incorpora RF-14 y RF-15, RN-02 y RN-03 y completa la comprobación de RN-01 con evaluación real, manteniendo RT-B03, RT-B04, RT-B06 y RT-B10. El panel RF-16 y la auditoría integral siguen pendientes.
+La implementación y su evidencia para RF-01 a RF-16, RN-01 a RN-08, RT-B01 a RT-B12 y RT-F01 a RT-F09 están desglosadas en [docs/VERIFICACION.md](docs/VERIFICACION.md). Esa matriz permite repetir la revisión en el `main` final; una suite aprobada no sustituye los entregables ni la defensa.
 
 ## Integración por PRs
 
