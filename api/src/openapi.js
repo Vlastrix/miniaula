@@ -1,4 +1,5 @@
 import { authDocumentation } from './auth.openapi.js';
+import { courseDocumentation } from './docs/course.openapi.js';
 
 export const openapi = {
   openapi: '3.0.3',
@@ -10,6 +11,7 @@ export const openapi = {
   },
   servers: [{ url: '/api' }],
   paths: {
+    ...courseDocumentation.paths,
     ...authDocumentation.paths,
     '/health': {
       get: {
@@ -46,6 +48,7 @@ export const openapi = {
   components: {
     securitySchemes: authDocumentation.securitySchemes,
     schemas: {
+      ...courseDocumentation.schemas,
       ...authDocumentation.schemas,
       Error: {
         type: 'object',
