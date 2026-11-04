@@ -1,0 +1,68 @@
+.learning-progress {
+  height: 0.55rem;
+  width: 100%;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.learning-progress > div {
+  height: 100%;
+  background: #4f46e5;
+  border-radius: inherit;
+}
+.learning-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.learning-step > a,
+.learning-step .learning-locked {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.5rem;
+  border-radius: 0.6rem;
+}
+.learning-step > a:hover,
+.learning-current {
+  background: #eef2ff;
+  border-radius: 0.6rem;
+}
+.learning-step strong {
+  display: block;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.learning-step small {
+  display: block;
+  color: #64748b;
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+}
+.learning-step .learning-locked {
+  color: #64748b;
+}
+.step-number {
+  display: grid;
+  place-items: center;
+  background: #eef2ff;
+  color: #4f46e5;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  flex-shrink: 0;
+}
+.lesson-text {
+  color: #475569;
+  line-height: 1.9;
+}
+.learning-content {
+  min-width: 0;
+}
+@media (max-width: 850px) {
+  .learning-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

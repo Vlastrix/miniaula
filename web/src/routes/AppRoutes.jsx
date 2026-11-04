@@ -11,6 +11,8 @@ import CourseDetail from '../pages/CourseDetail';
 import InstructorCourses from '../pages/InstructorCourses';
 import CourseCreate from '../pages/CourseCreate';
 import CourseEditor from '../pages/CourseEditor';
+import MyCourses from '../pages/MyCourses';
+import Learn from '../pages/Learn';
 
 export default function AppRoutes() {
   return (
@@ -26,6 +28,9 @@ export default function AppRoutes() {
         </Route>
         <Route element={<ProtectedRoute role="estudiante" />}>
           <Route path="estudiante" element={<Account />} />
+          <Route path="mis-cursos" element={<MyCourses />} />
+          <Route path="aprender/:courseId" element={<Learn />} />
+          <Route path="aprender/:courseId/:lessonId" element={<Learn key="lesson" />} />
         </Route>
         <Route element={<ProtectedRoute role="instructor" />}>
           <Route path="instructor" element={<Account />} />
