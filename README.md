@@ -42,13 +42,13 @@ Ambos comandos se pueden repetir. Las migraciones aplicadas quedan registradas e
 
 El seed incluye dos instructores, tres estudiantes y tres cursos publicados, cada uno con cinco lecciones y un cuestionario de tres preguntas. También incluye inscripciones y progreso de ejemplo. Las contraseñas se almacenan con bcrypt.
 
-| Rol | Correo de demostración |
-| --- | --- |
-| Instructor | `ana@miniaula.test` |
-| Instructor | `diego@miniaula.test` |
-| Estudiante | `alex@miniaula.test` |
-| Estudiante | `sofia@miniaula.test` |
-| Estudiante | `mateo@miniaula.test` |
+| Rol        | Correo de demostración |
+| ---------- | ---------------------- |
+| Instructor | `ana@miniaula.test`    |
+| Instructor | `diego@miniaula.test`  |
+| Estudiante | `alex@miniaula.test`   |
+| Estudiante | `sofia@miniaula.test`  |
+| Estudiante | `mateo@miniaula.test`  |
 
 Contraseña inicial compartida exclusivamente para estos usuarios de demostración: `MiniAula2026!`. Se puede iniciar sesión en `/login`; los botones de demostración completan las credenciales del estudiante Alex o de la instructora Ana, y el usuario confirma el acceso pulsando «Iniciar sesión».
 
@@ -65,13 +65,13 @@ La API comprueba la firma HS256 del JWT, su emisor, expiración y la versión de
 
 Las contraseñas nuevas requieren al menos 8 caracteres y admiten como máximo 72 bytes UTF-8, conforme al límite de bcrypt. Login y registro tienen límites independientes de 30 peticiones por IP en 15 minutos y devuelven 429 al excederlos. La API valida cuerpos, parámetros y consultas y rechaza campos adicionales con 422.
 
-| Método | Ruta API | Acceso y resultado |
-| --- | --- | --- |
-| `POST` | `/api/auth/register` | Público; crea usuario y devuelve sesión con 201. |
-| `POST` | `/api/auth/login` | Público; devuelve sesión con 200. |
-| `POST` | `/api/auth/logout` | Autenticado; invalida sesiones anteriores y devuelve 204 sin cuerpo. |
-| `GET` | `/api/users/me` | Autenticado; devuelve únicamente el perfil propio. |
-| `PUT` | `/api/users/me` | Autenticado; actualiza el perfil propio y devuelve sesión vigente. |
+| Método | Ruta API             | Acceso y resultado                                                   |
+| ------ | -------------------- | -------------------------------------------------------------------- |
+| `POST` | `/api/auth/register` | Público; crea usuario y devuelve sesión con 201.                     |
+| `POST` | `/api/auth/login`    | Público; devuelve sesión con 200.                                    |
+| `POST` | `/api/auth/logout`   | Autenticado; invalida sesiones anteriores y devuelve 204 sin cuerpo. |
+| `GET`  | `/api/users/me`      | Autenticado; devuelve únicamente el perfil propio.                   |
+| `PUT`  | `/api/users/me`      | Autenticado; actualiza el perfil propio y devuelve sesión vigente.   |
 
 Swagger documenta los cuerpos, respuestas y autenticación de estas operaciones. Para probar rutas protegidas, obtener un JWT mediante registro o login y pegarlo en «Authorize».
 
@@ -79,20 +79,20 @@ Swagger documenta los cuerpos, respuestas y autenticación de estas operaciones.
 
 La plantilla [.env.example](.env.example) contiene ejemplos sin credenciales reales. Para desarrollar con Node localmente se puede copiar a `.env`, reemplazando los valores de ejemplo. Los secretos generados dentro de Docker no se escriben en el repositorio.
 
-| Variable | Uso |
-| --- | --- |
-| `API_PORT`, `WEB_PORT`, `DB_PORT` | Puertos publicados por Compose; por defecto 3000, 8080 y 5432. |
-| `PORT` | Puerto de la API al ejecutarla con Node localmente. |
-| `DB_NAME`, `DB_USER` | Nombre y usuario de PostgreSQL. |
-| `DB_PASSWORD`, `JWT_SECRET` | Valores opcionales para inicializar el volumen de secretos; cambiarlos no rota un volumen existente. |
-| `DATABASE_URL` | Conexión de la API y migraciones cuando se ejecutan con Node localmente. |
-| `DB_PASSWORD_FILE`, `JWT_SECRET_FILE` | Rutas que usa la API dentro de Docker para leer los secretos. |
-| `JWT_EXPIRES_IN` | Expiración de los JWT; por defecto `2h`. |
-| `FRONTEND_ORIGIN` | Origen permitido por CORS; Compose lo ajusta a `WEB_PORT`. |
-| `VITE_API_URL` | URL base del cliente HTTP; en Docker se compila como `/api`. |
-| `VITE_PROXY_TARGET` | Destino del proxy de Vite en desarrollo. |
-| `SEED_DEMO` | `true` carga los datos de demostración al iniciar la API. |
-| `TEST_DATABASE_URL` | Base exclusiva para pruebas; nunca usar la base de desarrollo o demostración. |
+| Variable                              | Uso                                                                                                  |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `API_PORT`, `WEB_PORT`, `DB_PORT`     | Puertos publicados por Compose; por defecto 3000, 8080 y 5432.                                       |
+| `PORT`                                | Puerto de la API al ejecutarla con Node localmente.                                                  |
+| `DB_NAME`, `DB_USER`                  | Nombre y usuario de PostgreSQL.                                                                      |
+| `DB_PASSWORD`, `JWT_SECRET`           | Valores opcionales para inicializar el volumen de secretos; cambiarlos no rota un volumen existente. |
+| `DATABASE_URL`                        | Conexión de la API y migraciones cuando se ejecutan con Node localmente.                             |
+| `DB_PASSWORD_FILE`, `JWT_SECRET_FILE` | Rutas que usa la API dentro de Docker para leer los secretos.                                        |
+| `JWT_EXPIRES_IN`                      | Expiración de los JWT; por defecto `2h`.                                                             |
+| `FRONTEND_ORIGIN`                     | Origen permitido por CORS; Compose lo ajusta a `WEB_PORT`.                                           |
+| `VITE_API_URL`                        | URL base del cliente HTTP; en Docker se compila como `/api`.                                         |
+| `VITE_PROXY_TARGET`                   | Destino del proxy de Vite en desarrollo.                                                             |
+| `SEED_DEMO`                           | `true` carga los datos de demostración al iniciar la API.                                            |
+| `TEST_DATABASE_URL`                   | Base exclusiva para pruebas; nunca usar la base de desarrollo o demostración.                        |
 
 La URL del frontend se establece al compilar con Vite. Si se modifica, hay que reconstruir su imagen.
 
@@ -121,6 +121,33 @@ Estas pruebas cubren la conexión de React con la API, carga, error con reintent
 GitHub Actions ejecuta la compilación, Docker y ambas suites al abrir o actualizar un PR dirigido a `main`. Este flujo verifica el proyecto; la ejecución para la entrega sigue siendo Docker local.
 
 Para desarrollo interactivo, configurar `.env` con una conexión local y credenciales válidas, mantener PostgreSQL levantado y ejecutar `npm run dev:api` y `npm run dev:web` en terminales separadas.
+
+## Organización del código
+
+Cada módulo reúne una responsabilidad y las páginas componen componentes con su lógica en hooks y servicios:
+
+| Carpeta                                        | Responsabilidad                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `api/src/routes`, `controllers`, `services`    | Rutas HTTP, adaptación de peticiones y reglas de negocio.                                         |
+| `api/src/schemas`, `middleware`, `serializers` | Validación de entradas, controles de acceso y representación pública de datos.                    |
+| `api/src/db/models`                            | Un modelo por entidad y registro central de asociaciones; la conexión está en `db/connection.js`. |
+| `api/src/db/seeds`                             | Datos de demostración usados por el seed reproducible.                                            |
+| `api/test`                                     | Suites de autenticación, base de datos y contratos HTTP, con preparación compartida.              |
+| `web/src/routes`, `layouts`, `pages`           | Ruteo, estructura de navegación y composición de pantallas.                                       |
+| `web/src/components`                           | Componentes de interfaz y formularios por dominio.                                                |
+| `web/src/hooks`, `context`                     | Estado, acciones, formularios y ciclo de vida de la sesión.                                       |
+| `web/src/services`                             | Almacenamiento local de sesión, cliente HTTP y operaciones de API por dominio.                    |
+
+`App.jsx` compone proveedores y rutas. `components/UI.jsx`, `services/api.js` y `api/src/db/models.js` reúnen exportaciones relacionadas para mantener estables sus puntos de entrada; no contienen reglas de negocio.
+
+El formato compartido usa Prettier con una versión fijada en las dependencias de desarrollo:
+
+```sh
+npm run format
+npm run format:check
+```
+
+El primer comando aplica el formato y el segundo lo verifica, también en GitHub Actions antes de compilar. Se excluyen archivos privados, respaldos, dependencias y resultados generados. Estas herramientas son para desarrollo; la aplicación se sigue ejecutando únicamente con Docker.
 
 ## Modelo y alcance de esta etapa
 

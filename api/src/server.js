@@ -13,6 +13,9 @@ const server = app.listen(config.port, '0.0.0.0', () => {
 
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
-    server.close(async () => { await db.close(); process.exit(0); });
+    server.close(async () => {
+      await db.close();
+      process.exit(0);
+    });
   });
 }

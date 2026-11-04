@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { useToast } from '../context/ToastContext';
+import { useToast } from './useToast';
 
 export function useAction() {
   const notify = useToast();

@@ -5,7 +5,8 @@ export const openapi = {
   info: {
     title: 'MiniAula API',
     version: '0.2.0',
-    description: 'API de estado, autenticación y perfil. Los demás módulos se documentarán al incorporarlos.',
+    description:
+      'API de estado, autenticación y perfil. Los demás módulos se documentarán al incorporarlos.',
   },
   servers: [{ url: '/api' }],
   paths: {
@@ -17,12 +18,22 @@ export const openapi = {
         responses: {
           200: {
             description: 'API y base de datos disponibles',
-            content: { 'application/json': { schema: { type: 'object', properties: {
-              data: { type: 'object', properties: {
-                status: { type: 'string', example: 'ok' },
-                database: { type: 'string', example: 'connected' },
-              } },
-            } } } },
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    data: {
+                      type: 'object',
+                      properties: {
+                        status: { type: 'string', example: 'ok' },
+                        database: { type: 'string', example: 'connected' },
+                      },
+                    },
+                  },
+                },
+              },
+            },
           },
           503: {
             description: 'PostgreSQL no está disponible',
@@ -32,11 +43,30 @@ export const openapi = {
       },
     },
   },
-  components: { securitySchemes: authDocumentation.securitySchemes, schemas: { ...authDocumentation.schemas, Error: { type: 'object', properties: {
-    error: { type: 'object', properties: {
-      code: { type: 'string' }, message: { type: 'string' }, details: { type: 'array', nullable: true, items: {
-        type: 'object', properties: { field: { type: 'string' }, message: { type: 'string' } },
-      } },
-    } },
-  } } } },
+  components: {
+    securitySchemes: authDocumentation.securitySchemes,
+    schemas: {
+      ...authDocumentation.schemas,
+      Error: {
+        type: 'object',
+        properties: {
+          error: {
+            type: 'object',
+            properties: {
+              code: { type: 'string' },
+              message: { type: 'string' },
+              details: {
+                type: 'array',
+                nullable: true,
+                items: {
+                  type: 'object',
+                  properties: { field: { type: 'string' }, message: { type: 'string' } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
 };

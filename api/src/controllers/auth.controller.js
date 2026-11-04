@@ -1,5 +1,7 @@
 import * as auth from '../services/auth.service.js';
-import { publicUser } from '../db/models.js';
+import { publicUser } from '../serializers/public.js';
+import * as profileService from '../services/profile.service.js';
+import * as sessionService from '../services/session.service.js';
 
 export async function register(req, res) {
   res.status(201).json({ data: await auth.register(req.validated.body) });
@@ -14,10 +16,10 @@ export function me(req, res) {
 }
 
 export async function profile(req, res) {
-  res.json({ data: await auth.updateProfile(req.user, req.validated.body) });
+  res.json({ data: await profileService.updateProfile(req.user, req.validated.body) });
 }
 
 export async function logout(req, res) {
-  await auth.logout(req.user);
+  await sessionService.logout(req.user);
   res.sendStatus(204);
 }
