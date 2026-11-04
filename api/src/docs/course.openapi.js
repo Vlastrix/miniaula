@@ -131,7 +131,7 @@ export const courseDocumentation = {
         ref('Course'),
         {
           type: 'object',
-          properties: { lecciones: { type: 'array', items: ref('ContentLesson') } },
+          properties: { lecciones: { type: 'array', items: ref('InstructorLesson') } },
         },
       ],
     },
@@ -225,7 +225,7 @@ export const courseDocumentation = {
     '/cursos/{id}/lecciones': {
       post: operation('Agregar lección de contenido al final', {
         ...own,
-        input: 'ContentLessonInput',
+        input: 'LessonInput',
         status: 201,
         schema: data(ref('ContentLesson')),
       }),
@@ -240,7 +240,7 @@ export const courseDocumentation = {
     '/lecciones/{id}': {
       put: operation('Editar lección de contenido propia', {
         ...own,
-        input: 'ContentLessonInput',
+        input: 'LessonInput',
         schema: data(ref('ContentLesson')),
       }),
       delete: operation('Eliminar lección de contenido propia', {

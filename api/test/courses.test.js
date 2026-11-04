@@ -236,7 +236,7 @@ describe('Cursos, catálogo y lecciones de contenido', () => {
       { videoUrl: 'ftp://example.com' },
       { orden: 99 },
       { cursoId: 1 },
-      { tipo: 'cuestionario' },
+      { notaMinima: 70 },
     ]) {
       await request(app)
         .put(`/api/lecciones/${lesson.id}`)
@@ -307,7 +307,7 @@ describe('Cursos, catálogo y lecciones de contenido', () => {
     );
   });
 
-  it('protege la última lección publicada y conserva los cuestionarios existentes', async () => {
+  it('protege la última lección publicada e impide convertir un cuestionario en contenido', async () => {
     const lesson = await addLesson();
     await course.update({ estado: 'publicado' });
     await request(app).delete(`/api/lecciones/${lesson.id}`).set(auth(teacher)).expect(409);
@@ -318,8 +318,8 @@ describe('Cursos, catálogo y lecciones de contenido', () => {
       .put(`/api/lecciones/${quiz.id}`)
       .set(auth(teacher))
       .send(lessonInput)
-      .expect(422);
-    await request(app).delete(`/api/lecciones/${quiz.id}`).set(auth(teacher)).expect(422);
+      .expect(409);
+    await request(app).delete(`/api/lecciones/${quiz.id}`).set(auth(teacher)).expect(204);
   });
 
   it('elimina sin inscritos y exige archivar cuando existen, conservando sus datos', async () => {

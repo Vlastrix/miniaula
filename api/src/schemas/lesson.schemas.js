@@ -22,6 +22,16 @@ export const contentLessonBody = z
     message: 'Agrega texto o un enlace a video.',
     path: ['contenido'],
   });
+export const quizLessonBody = z
+  .object({
+    titulo: z.string().trim().min(1).max(160),
+    tipo: z.literal('cuestionario'),
+    contenido: z.string().trim().max(50000).default(''),
+    videoUrl: videoUrl.default(''),
+    notaMinima: z.number().int().min(1).max(100).default(70),
+  })
+  .strict();
+export const lessonBody = z.union([contentLessonBody, quizLessonBody]);
 export const orderBody = z
   .object({
     leccionIds: z.array(z.number().int().positive().max(2147483647)).max(1000),
