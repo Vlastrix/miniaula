@@ -1,6 +1,6 @@
 # Verificación contra el PDF
 
-Fuente: [Proyecto final — Ingeniería Web 2 1.pdf](<../Proyecto final — Ingeniería Web 2 1.pdf>), páginas 1 a 11. Esta matriz describe la versión candidata del PR del panel. Debe contrastarse nuevamente con `main` después de integrar todos los PRs y antes del tag final. La evidencia automatizada verifica comportamiento técnico; video, revisiones humanas y defensa se comprueban por separado.
+Fuente: [Proyecto final — Ingeniería Web 2 1.pdf](<../Proyecto final — Ingeniería Web 2 1.pdf>), páginas 1 a 11. Esta matriz relaciona los requisitos con la implementación y sus comprobaciones. Debe contrastarse con el `main` final después de integrar las correcciones y antes del tag de entrega. La evidencia automatizada verifica comportamiento técnico; video, revisiones humanas y defensa se comprueban por separado.
 
 Las rutas de API llevan el prefijo `/api`. Swagger en `/api/docs` incluye parámetros, cuerpos, respuestas, autenticación y errores. Los archivos de prueba están en [api/test](../api/test) y [tests/e2e](../tests/e2e).
 
@@ -51,7 +51,7 @@ Las rutas de API llevan el prefijo `/api`. Swagger en `/api/docs` incluye parám
 | RT-B07 | Variables de entorno, `.env.example`, `.gitignore` y secretos aleatorios en volumen local Docker. Nunca se necesita versionar `.env`.                                                                 |
 | RT-B08 | Migración SQL registrada en `__migrations` y seed transaccional reproducible: 2 instructores, 3 estudiantes y 3 cursos publicados, 5 lecciones por curso y cuestionarios; `database.test.js`.         |
 | RT-B09 | Consultas paginadas y filtros por query; pruebas de límites, páginas vacías y parámetros desconocidos. Resumen pagina estudiantes sin modificar indicadores.                                          |
-| RT-B10 | OpenAPI y Swagger `/api/docs`; `foundation.test.js` comprueba las rutas documentadas, seguridad y errores esenciales.                                                                                 |
+| RT-B10 | OpenAPI y Swagger `/api/docs`; `foundation.test.js` exige las 25 parejas método/ruta mínimas del PDF y conserva GET, PUT y DELETE de lecciones, con seguridad y contratos.                            |
 | RT-B11 | Dockerfile API, Compose API/web/db, volumen persistente PostgreSQL, migraciones/seed automáticos y health checks. Arranque nuevo y reinicio con conservación de datos.                                |
 | RT-B12 | Morgan registra método, ruta, estado y tiempo; `api/src/app.js`.                                                                                                                                      |
 
@@ -81,4 +81,6 @@ Las rutas de API llevan el prefijo `/api`. Swagger en `/api/docs` incluye parám
 | Páginas 10–11 | Trabajo de ambos en API y React, ramas, PRs propios y revisión del compañero; verificar evidencia real en GitHub. CI no sustituye revisión humana.                           |
 | Páginas 10–11 | Docker local, README, API documentada y variables de ejemplo disponibles. Video de 5–8 minutos, enlace accesible, revisión final, tag y defensa pendientes de cierre humano. |
 
-Ejecutar `npm run format:check`, `npm run build`, `npm test` y `npm run test:e2e` con Docker levantado. La suite actual contiene 75 casos de API/BD y 50 de navegador. GitHub Actions repite formato, compilación, instalación con base nueva y ambas suites por PR. Registrar el resultado de la revisión final sobre el commit que recibirá `v1.0.0`.
+Ejecutar `npm run format:check`, `npm run build`, `npm test` y `npm run test:e2e` con Docker levantado. La suite actual contiene 76 casos de API/BD y 50 de navegador. GitHub Actions repite formato, compilación, instalación con base nueva y ambas suites por PR. Registrar el resultado de la revisión final sobre el commit que recibirá `v1.0.0`.
+
+La documentación se combina por ruta y método: los dominios de cursos y aprendizaje comparten `/lecciones/{id}` y deben conservar sus operaciones sin reemplazarse entre sí. La prueba de mínimos evita que una ruta presente oculte métodos faltantes.

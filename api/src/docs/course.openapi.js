@@ -223,7 +223,7 @@ export const courseDocumentation = {
       }),
     },
     '/cursos/{id}/lecciones': {
-      post: operation('Agregar lección de contenido al final', {
+      post: operation('Agregar lección de contenido o cuestionario al final', {
         ...own,
         input: 'LessonInput',
         status: 201,
@@ -238,15 +238,18 @@ export const courseDocumentation = {
       }),
     },
     '/lecciones/{id}': {
-      put: operation('Editar lección de contenido propia', {
+      put: operation('Editar lección propia', {
         ...own,
         input: 'LessonInput',
         schema: data(ref('ContentLesson')),
+        description:
+          'El tipo no se cambia. En cuestionarios con intentos se conserva la nota mínima; todavía se puede editar su presentación.',
       }),
-      delete: operation('Eliminar lección de contenido propia', {
+      delete: operation('Eliminar lección propia', {
         ...own,
         status: 204,
-        description: 'No permite eliminar la última lección de un curso publicado.',
+        description:
+          'No permite eliminar la última lección de un curso publicado ni un cuestionario con intentos.',
       }),
     },
   },

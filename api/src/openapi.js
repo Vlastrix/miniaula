@@ -3,6 +3,7 @@ import { courseDocumentation } from './docs/course.openapi.js';
 import { learningDocumentation } from './docs/learning.openapi.js';
 import { quizDocumentation } from './docs/quiz.openapi.js';
 import { summaryDocumentation } from './docs/summary.openapi.js';
+import { mergePaths } from './docs/merge-paths.js';
 
 export const openapi = {
   openapi: '3.0.3',
@@ -14,11 +15,13 @@ export const openapi = {
   },
   servers: [{ url: '/api' }],
   paths: {
-    ...courseDocumentation.paths,
-    ...learningDocumentation.paths,
-    ...quizDocumentation.paths,
-    ...summaryDocumentation.paths,
-    ...authDocumentation.paths,
+    ...mergePaths(
+      courseDocumentation.paths,
+      learningDocumentation.paths,
+      quizDocumentation.paths,
+      summaryDocumentation.paths,
+      authDocumentation.paths,
+    ),
     '/health': {
       get: {
         summary: 'Comprobar la conexión de la API con PostgreSQL',

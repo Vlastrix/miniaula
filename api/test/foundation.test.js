@@ -5,6 +5,7 @@ import express from 'express';
 import { errorHandler } from '../src/lib/errors.js';
 import { app } from '../src/app.js';
 import { useTestDatabase } from './helpers/database.js';
+import { minimumEndpoints } from './helpers/minimum-endpoints.js';
 
 useTestDatabase();
 
@@ -76,6 +77,27 @@ describe('Base de la API', () => {
     assert.ok(response.body.paths['/lecciones/{id}/intentos'].post.responses['409']);
     assert.ok(response.body.paths['/preguntas/{id}'].put.security.length);
     assert.ok(response.body.paths['/instructor/cursos/{id}/resumen'].get.responses['403']);
+  });
+
+  it('documenta todos los métodos mínimos del PDF y conserva GET, PUT y DELETE de lecciones', async () => {
+    const response = await request(app).get('/api/openapi.json').expect(200);
+    const { paths } = response.body;
+    const missing = minimumEndpoints.filter(([method, path]) => !paths[path]?.[method]);
+    assert.deepEqual(missing, [], 'Faltan operaciones mínimas del PDF en Swagger.');
+    const lesson = paths['/lecciones/{id}'];
+    assert.deepEqual(Object.keys(lesson).sort(), ['delete', 'get', 'put']);
+    for (const method of ['get', 'put', 'delete']) {
+      assert.deepEqual(lesson[method].security, [{ bearerAuth: [] }]);
+      assert.ok(lesson[method].responses['401']);
+      assert.ok(lesson[method].responses['403']);
+    }
+    assert.equal(
+      lesson.put.requestBody.content['application/json'].schema.$ref,
+      '#/components/schemas/LessonInput',
+    );
+    assert.ok(lesson.put.responses['200']);
+    assert.ok(lesson.delete.responses['204']);
+    assert.equal(lesson.delete.responses['204'].content, undefined);
   });
 
   it('devuelve el formato centralizado para rutas inexistentes y JSON inválido', async () => {

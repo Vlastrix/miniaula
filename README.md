@@ -194,7 +194,7 @@ docker compose up -d db
 npm test
 ```
 
-`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 75 pruebas cubren autenticación, permisos, contratos, seed y restricciones; cursos, lecciones, inscripción y progreso; gestión de preguntas, respuestas ocultas, calificación, tres intentos, mejor nota y panel del instructor. Incluyen solicitudes simultáneas, idempotencia, umbral exacto de aprobación, desbloqueo después de aprobar, promedios con datos conocidos y errores internos sin detalles privados. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
+`npm test` crea una base temporal con nombre aleatorio a partir del PostgreSQL de Compose y la elimina al terminar. Sus 76 pruebas cubren autenticación, permisos, contratos, seed y restricciones; cursos, lecciones, inscripción y progreso; gestión de preguntas, respuestas ocultas, calificación, tres intentos, mejor nota y panel del instructor. Incluyen solicitudes simultáneas, idempotencia, umbral exacto de aprobación, desbloqueo después de aprobar, promedios con datos conocidos y errores internos sin detalles privados. También verifican cada pareja método/ruta mínima del PDF, incluidos GET, PUT y DELETE de lecciones. No borra datos de demostración. Si se define `TEST_DATABASE_URL`, esa base debe ser exclusiva para pruebas.
 
 Para las pruebas de navegador, con los tres servicios levantados:
 
