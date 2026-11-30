@@ -263,3 +263,8 @@ Cada etapa debe funcionar con lo integrado hasta ese momento y presentar evidenc
 ## Colaboración
 
 Consultar [CONTRIBUTING.md](CONTRIBUTING.md). Ambos integrantes trabajan en backend y frontend, abren sus propios PRs y revisan los del compañero.
+
+## Vídeo en YouTube
+
+**Enlace**: https://youtu.be/C9ji55dRplA
+
